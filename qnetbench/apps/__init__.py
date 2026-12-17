@@ -26,6 +26,7 @@ from qnetbench.apps.conference_key import ConferenceKey
 from qnetbench.apps.distillation import Distillation
 from qnetbench.apps.distilled_gate import DistilledGate
 from qnetbench.apps.distributed_gate import DistributedGate
+from qnetbench.apps.distributed_syndrome import DistributedSyndrome
 from qnetbench.apps.dqc import DQC
 from qnetbench.apps.heralded_teleport import HeraldedTeleport
 from qnetbench.apps.leader_election import LeaderElection
@@ -82,7 +83,11 @@ _CORE_REGISTRY: dict[str, Application] = {app.name: app for app in _CORE}
 # Hand-written protocols outside the core: runnable by name and covered by the
 # full-catalog CI test, but not part of the published corpus. Promoting one is a
 # move into `_CORE` plus a corpus regeneration.
-_CONTRIBUTED: tuple[Application, ...] = (TieAudit(), StarSwitchRouting())
+_CONTRIBUTED: tuple[Application, ...] = (
+    TieAudit(),
+    StarSwitchRouting(),
+    DistributedSyndrome(),
+)
 
 _CIRCUIT_FAMILIES = {
     "ghz": ghz,
@@ -155,6 +160,7 @@ __all__ = [
     "Distillation",
     "DistilledGate",
     "DistributedGate",
+    "DistributedSyndrome",
     "EntanglementSwap",
     "HeraldedTeleport",
     "LeaderElection",
