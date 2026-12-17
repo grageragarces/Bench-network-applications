@@ -205,6 +205,7 @@ class _Transfer:
         self.gov = gov
         self.waiter_handles: list[EntanglementHandle] = []
         self.caller_handles: list[EntanglementHandle] = []
+        self.latest_delivery: float = 0.0
 
 
 class _EPRSocket:
@@ -526,6 +527,7 @@ class ReferenceBackend:
 
         request_time = matched.arrival
         delivery_time = self.now() + link_latency
+        transfer.latest_delivery = max(transfer.latest_delivery, delivery_time)
         latency = delivery_time - request_time
 
         for (qa, qb), fid in zip(pair_qubits, fidelities, strict=True):
@@ -552,12 +554,13 @@ class ReferenceBackend:
                 self._build_handle(matched.req_id, qb, fid, latency, pair_age, violations, gov)
             )
 
-        # Both sides observe delivery only after the last pair's generation latency
-        # elapses, so both resume together.
+        # Both sides observe delivery only after every pair in the batch has arrived,
+        # so causal timestamps never invert even if earlier pairs finish later.
         if last:
             matched.result = transfer.waiter_handles
-            self.engine.schedule(matched.proc, link_latency)
-            self.engine.schedule(transfer.caller, link_latency)
+            wake_delay = max(link_latency, transfer.latest_delivery - self.now())
+            self.engine.schedule(matched.proc, wake_delay)
+            self.engine.schedule(transfer.caller, wake_delay)
 
     def _build_handle(
         self,
