@@ -4,6 +4,7 @@ suite's correctness rests on."""
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from qnetbench.backends.reference.qstate import Register, gate_matrix
 
@@ -68,3 +69,57 @@ def test_chsh_reaches_tsirelson_bound() -> None:
         corr[key] = total / trials
     s_value = corr[("a0", "b0")] + corr[("a0", "b1")] + corr[("a1", "b0")] - corr[("a1", "b1")]
     assert abs(s_value) > 2.6  # violates the classical bound of 2, near 2√2 ≈ 2.83
+
+
+@pytest.mark.parametrize("c_idx,t_idx", [(0, 2), (2, 0), (1, 3), (3, 1)])
+def test_cnot_and_cz_match_basis_definitions(c_idx: int, t_idx: int) -> None:
+    # Check both control < target and control > target on a 4-qubit register.
+    rng = np.random.default_rng(123)
+    raw = rng.normal(size=16) + 1j * rng.normal(size=16)
+    psi0 = raw / np.linalg.norm(raw)
+
+    reg_cnot = _reg()
+    qs_cnot = [reg_cnot.alloc() for _ in range(4)]
+    reg_cnot._state = psi0.copy()
+    reg_cnot.cnot(qs_cnot[c_idx], qs_cnot[t_idx])
+
+    expected_cnot = np.zeros_like(psi0)
+    for i in range(16):
+        c_bit = (i >> (3 - c_idx)) & 1
+        j = i ^ (1 << (3 - t_idx)) if c_bit else i
+        expected_cnot[j] = psi0[i]
+    np.testing.assert_allclose(reg_cnot._state, expected_cnot)
+
+    reg_cz = _reg()
+    qs_cz = [reg_cz.alloc() for _ in range(4)]
+    reg_cz._state = psi0.copy()
+    reg_cz.cz(qs_cz[c_idx], qs_cz[t_idx])
+
+    expected_cz = psi0.copy()
+    for i in range(16):
+        if ((i >> (3 - c_idx)) & 1) and ((i >> (3 - t_idx)) & 1):
+            expected_cz[i] = -expected_cz[i]
+    np.testing.assert_allclose(reg_cz._state, expected_cz)
+
+
+def test_two_qubit_gates_reject_identical_qubits() -> None:
+    reg = _reg()
+    q = reg.alloc()
+    with pytest.raises(ValueError, match="distinct"):
+        reg.cnot(q, q)
+    with pytest.raises(ValueError, match="distinct"):
+        reg.cz(q, q)
+
+
+def test_measure_middle_qubit_collapses_ghz_state() -> None:
+    for seed in range(20):
+        reg = _reg(seed)
+        q0, q1, q2 = reg.alloc(), reg.alloc(), reg.alloc()
+        reg.apply_1q(q0, gate_matrix("H", ()))
+        reg.cnot(q0, q1)
+        reg.cnot(q1, q2)
+        m1 = reg.measure(q1, "Z")
+        assert reg.n == 2
+        assert reg.measure(q0, "Z") == m1
+        assert reg.measure(q2, "Z") == m1
+        assert reg.n == 0

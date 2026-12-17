@@ -180,24 +180,32 @@ class Register:
         psi = np.moveaxis(psi, 0, pos)
         self._state = psi.reshape(2**n)
 
-    def _bit(self, index: int, pos: int) -> int:
-        return (index >> (self.n - 1 - pos)) & 1
-
     def cnot(self, control: int, target: int) -> None:
-        # CNOT just permutes basis amplitudes: where the control bit is set, the
-        # target bit flips. Build that permutation of indices and reorder the state.
+        # CNOT swaps the |0> and |1> subspaces of `target` wherever `control` is |1>.
         c, t, n = self._pos(control), self._pos(target), self.n
-        perm = np.arange(2**n)
-        for i in range(2**n):
-            if self._bit(i, c):
-                perm[i] = i ^ (1 << (n - 1 - t))
-        self._state = self._state[np.argsort(perm)]
+        if c == t:
+            raise ValueError("control and target must be distinct qubits")
+        psi = self._state.reshape([2] * n)
+        sl0: list[int | slice] = [slice(None)] * n
+        sl1: list[int | slice] = [slice(None)] * n
+        sl0[c], sl0[t] = 1, 0
+        sl1[c], sl1[t] = 1, 1
+        idx0, idx1 = tuple(sl0), tuple(sl1)
+        tmp = psi[idx0].copy()
+        psi[idx0] = psi[idx1]
+        psi[idx1] = tmp
+        self._state = psi.reshape(2**n)
 
     def cz(self, control: int, target: int) -> None:
         c, t, n = self._pos(control), self._pos(target), self.n
-        for i in range(2**n):
-            if self._bit(i, c) and self._bit(i, t):
-                self._state[i] = -self._state[i]
+        if c == t:
+            raise ValueError("control and target must be distinct qubits")
+        psi = self._state.reshape([2] * n)
+        sl: list[int | slice] = [slice(None)] * n
+        sl[c] = 1
+        sl[t] = 1
+        psi[tuple(sl)] *= -1
+        self._state = psi.reshape(2**n)
 
     def measure(self, qid: int, basis: str = "Z") -> int:
         """Destructively measure a qubit: sample an outcome, collapse the register
@@ -213,18 +221,22 @@ class Register:
 
         # Sample the outcome from the probability of the qubit being |1>.
         pos, n = self._pos(qid), self.n
-        probs = np.abs(self._state) ** 2
-        p1 = float(sum(probs[i] for i in range(2**n) if self._bit(i, pos)))
+        psi = self._state.reshape([2] * n)
+        sl: list[int | slice] = [slice(None)] * n
+        sl[pos] = 1
+        sub1 = psi[tuple(sl)]
+        p1 = float(np.sum(np.abs(sub1) ** 2))
         outcome = 1 if self._rng.random() < p1 else 0
         if (outcome == 1 and p1 == 0.0) or (outcome == 0 and p1 == 1.0):
             outcome = 1 - outcome  # guard a numerically impossible sample
 
         # Project onto the outcome by slicing that qubit's axis, renormalize the
         # surviving amplitudes, and drop the axis — the qubit is now gone.
-        psi = self._state.reshape([2] * n)
-        sl: list[int | slice] = [slice(None)] * n
-        sl[pos] = outcome
-        reduced = np.asarray(psi[tuple(sl)]).reshape(2 ** (n - 1))
+        if outcome == 1:
+            reduced = np.asarray(sub1).reshape(2 ** (n - 1))
+        else:
+            sl[pos] = 0
+            reduced = np.asarray(psi[tuple(sl)]).reshape(2 ** (n - 1))
         norm = float(np.linalg.norm(reduced))
         self._state = reduced / norm
         self._ids.pop(pos)
