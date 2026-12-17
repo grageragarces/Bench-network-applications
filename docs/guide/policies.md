@@ -114,6 +114,21 @@ class LongestUnserved:
 These hooks run under `qnetbench.tenancy`, not in `contention.simulate`. A policy on one link can
 order requests. It can't choose a path, because the suite has no routing.
 
+## Scoring a policy on the canonical scenarios
+
+Use `qnetbench score` to evaluate any built-in or external policy (`module.path:Object`) on the
+five canonical multi-tenant scenarios (`deadline_heavy`, `fidelity_heavy`, `verifiers`, `gates`,
+`switch`) alongside the built-in baselines:
+
+```bash
+qnetbench score --policy mypkg.sched:MyPolicy
+qnetbench score --policy mypkg.sched:MyPolicy --scenario verifiers --scenario switch --seeds 16
+qnetbench score --policy mypkg.sched:MyPolicy --no-baselines --json
+```
+
+From Python, `qnetbench.scenarios` exposes `available_scenarios()`, `score_policy()`,
+`score_policies()`, and `render_scores()`.
+
 ## API
 
 [`Policy`, `PendingRequest`, `Fifo`, `FidelityFirst`, `Edf`, `register_policy`](../reference/policies.md).
