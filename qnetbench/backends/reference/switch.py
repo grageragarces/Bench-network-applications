@@ -25,7 +25,12 @@ from collections.abc import Mapping
 from qnetbench.api.types import NodeId
 from qnetbench.backends.reference.backend import _age_fidelity, _bell_weights
 from qnetbench.backends.reference.engine import Engine
-from qnetbench.backends.reference.link import LinkRequest, MissedDeadline, Supply
+from qnetbench.backends.reference.link import (
+    LinkRequest,
+    MissedDeadline,
+    Supply,
+    validate_policy_order,
+)
 from qnetbench.policies.base import Policy
 
 Weights = tuple[float, float, float, float]  # Bell-diagonal (Φ+, Ψ+, Φ-, Ψ-)
@@ -111,8 +116,7 @@ class SwitchServer:
         if self._policy is None or len(self._queue) <= 1:
             return list(self._queue)  # `native` is first come, first served
         order = self._policy.order([r.pending() for r in self._queue], now)
-        by_id = {r.link_id: r for r in self._queue}
-        return [by_id[i] for i in order]
+        return validate_policy_order(self._policy, self._queue, order)
 
     def _drop_expired(self, now: float) -> None:
         if self._missed_deadline == "drop":

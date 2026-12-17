@@ -30,7 +30,12 @@ from collections.abc import Mapping, Sequence
 from qnetbench.api.types import NodeId
 from qnetbench.backends.reference.backend import _age_fidelity
 from qnetbench.backends.reference.engine import Engine
-from qnetbench.backends.reference.link import LinkRequest, MissedDeadline, Supply
+from qnetbench.backends.reference.link import (
+    LinkRequest,
+    MissedDeadline,
+    Supply,
+    validate_policy_order,
+)
 from qnetbench.backends.reference.switch import leg_weights, swap
 from qnetbench.policies.base import Path, PendingRequest, Policy
 from qnetbench.policies.routing import path_edges
@@ -185,8 +190,7 @@ class NetworkServer:
             return list(self._queue)
         pending = [self._pending(r) for r in self._queue]
         order = self._policy.order(pending, now)
-        by_id = {r.link_id: r for r in self._queue}
-        return [by_id[i] for i in order]
+        return validate_policy_order(self._policy, self._queue, order)
 
     def _serve(self, request: LinkRequest, path: tuple[NodeId, ...], now: float) -> None:
         hop_pairs = list(zip(path, path[1:], strict=False))
