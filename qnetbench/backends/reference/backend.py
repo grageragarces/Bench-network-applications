@@ -32,7 +32,7 @@ from qnetbench.api.types import (
     ViolationKind,
 )
 from qnetbench.backends.reference.engine import Engine, Process
-from qnetbench.backends.reference.link import LinkRequest, LinkServer, RequestServer
+from qnetbench.backends.reference.link import BellWeights, LinkRequest, LinkServer, RequestServer
 from qnetbench.backends.reference.qstate import MemoryNoise, Register, gate_matrix
 from qnetbench.policies.base import Policy
 from qnetbench.topology import Topology
@@ -84,6 +84,21 @@ def _bell_weights(
         keep * shape[1] + (1 - keep) / 4,
         keep * shape[2] + (1 - keep) / 4,
         keep * shape[3] + (1 - keep) / 4,
+    )
+
+
+def _age_weights(weights: BellWeights, sampled: float, prepared: float) -> BellWeights:
+    """Mix an arbitrary Bell-diagonal state toward I/4 by the same factor as `_age_fidelity`."""
+    if prepared == sampled:
+        return weights
+    if sampled <= _MAXIMALLY_MIXED:
+        return (0.25, 0.25, 0.25, 0.25)
+    keep = (prepared - _MAXIMALLY_MIXED) / (sampled - _MAXIMALLY_MIXED)
+    return (
+        keep * weights[0] + (1.0 - keep) / 4.0,
+        keep * weights[1] + (1.0 - keep) / 4.0,
+        keep * weights[2] + (1.0 - keep) / 4.0,
+        keep * weights[3] + (1.0 - keep) / 4.0,
     )
 
 
@@ -205,6 +220,7 @@ class _Transfer:
         self.gov = gov
         self.waiter_handles: list[EntanglementHandle] = []
         self.caller_handles: list[EntanglementHandle] = []
+        self.latest_delivery: float = 0.0
 
 
 class _EPRSocket:
@@ -483,24 +499,27 @@ class ReferenceBackend:
         def served(
             link_latency: float, sampled: list[float], waited: float, last: bool, stored: float
         ) -> None:
+            weights = req.next_weights
+            req.next_weights = None
             age = waited if self.queue_wait_aging else stored
-            self._deliver(transfer, link_latency, sampled, self.pair_age + age, last, stored)
+            self._deliver(
+                transfer, link_latency, sampled, self.pair_age + age, last, stored, weights
+            )
 
         def dropped(pairs: int) -> None:
             self._deliver(transfer, 0.0, [_MAXIMALLY_MIXED] * pairs, self.pair_age, True, 0.0)
 
-        self._link_for(node, peer).submit(
-            LinkRequest(
-                src=node,
-                dst=peer,
-                remaining=n,
-                demand=gov,
-                arrival=matched.arrival,
-                on_served=served,
-                on_dropped=dropped,
-                tenant=self.tenant,
-            )
+        req = LinkRequest(
+            src=node,
+            dst=peer,
+            remaining=n,
+            demand=gov,
+            arrival=matched.arrival,
+            on_served=served,
+            on_dropped=dropped,
+            tenant=self.tenant,
         )
+        self._link_for(node, peer).submit(req)
         self.engine.park()
         return transfer.caller_handles
 
@@ -512,20 +531,28 @@ class ReferenceBackend:
         pair_age: float,
         last: bool,
         stored: float,
+        bell_weights: list[BellWeights] | None = None,
     ) -> None:
         matched, gov = transfer.matched, transfer.gov
         prepared = [_age_fidelity(f, pair_age, self.coherence_time) for f in sampled]
         noise = self.topology.link(transfer.node, matched.side).noise
-        pair_qubits = [
-            self.register.make_bell_pair(fid, _bell_weights(raw, fid, noise))
-            for raw, fid in zip(sampled, prepared, strict=True)
-        ]
+        if bell_weights is not None:
+            pair_qubits = [
+                self.register.make_bell_pair(fid, _age_weights(w, raw, fid))
+                for raw, fid, w in zip(sampled, prepared, bell_weights, strict=True)
+            ]
+        else:
+            pair_qubits = [
+                self.register.make_bell_pair(fid, _bell_weights(raw, fid, noise))
+                for raw, fid in zip(sampled, prepared, strict=True)
+            ]
         # A stored pair is made fresh and stamped with when it really was made, so its decay
         # reaches the application through `settle`. The trace reports the same decay.
         fidelities = [self.register.aged_fidelity(fid, stored) for fid in prepared]
 
         request_time = matched.arrival
         delivery_time = self.now() + link_latency
+        transfer.latest_delivery = max(transfer.latest_delivery, delivery_time)
         latency = delivery_time - request_time
 
         for (qa, qb), fid in zip(pair_qubits, fidelities, strict=True):
@@ -552,12 +579,13 @@ class ReferenceBackend:
                 self._build_handle(matched.req_id, qb, fid, latency, pair_age, violations, gov)
             )
 
-        # Both sides observe delivery only after the last pair's generation latency
-        # elapses, so both resume together.
+        # Both sides observe delivery only after every pair in the batch has arrived,
+        # so causal timestamps never invert even if earlier pairs finish later.
         if last:
             matched.result = transfer.waiter_handles
-            self.engine.schedule(matched.proc, link_latency)
-            self.engine.schedule(transfer.caller, link_latency)
+            wake_delay = max(link_latency, transfer.latest_delivery - self.now())
+            self.engine.schedule(matched.proc, wake_delay)
+            self.engine.schedule(transfer.caller, wake_delay)
 
     def _build_handle(
         self,

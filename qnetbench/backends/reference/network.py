@@ -30,7 +30,12 @@ from collections.abc import Mapping, Sequence
 from qnetbench.api.types import NodeId
 from qnetbench.backends.reference.backend import _age_fidelity
 from qnetbench.backends.reference.engine import Engine
-from qnetbench.backends.reference.link import LinkRequest, MissedDeadline, Supply
+from qnetbench.backends.reference.link import (
+    LinkRequest,
+    MissedDeadline,
+    Supply,
+    validate_policy_order,
+)
 from qnetbench.backends.reference.switch import leg_weights, swap
 from qnetbench.policies.base import Path, PendingRequest, Policy
 from qnetbench.policies.routing import path_edges
@@ -78,6 +83,7 @@ class NetworkServer:
         self._queue: list[LinkRequest] = []
         self._ids = itertools.count()
         self._busy: set[Edge] = set()
+        self._in_flight: set[int] = set()
         self.paths_used: list[tuple[str, tuple[NodeId, ...]]] = []
 
     def submit(self, request: LinkRequest) -> None:
@@ -136,14 +142,21 @@ class NetworkServer:
 
         select_hook = getattr(self._policy, "select", None)
         if select_hook is not None:
-            pending = [self._pending(r) for r in self._queue]
-            by_id = {r.link_id: r for r in self._queue}
+            eligible = [r for r in self._queue if r.link_id not in self._in_flight]
+            if not eligible:
+                return
+            pending = [self._pending(r) for r in eligible]
+            by_id = {r.link_id: r for r in eligible}
             assignments: Sequence[tuple[int, Path]] = select_hook(
                 pending, self._topology, frozenset(self._busy), now
             )
+            seen_ids: set[int] = set()
             for req_id, raw_path in assignments:
+                if req_id in seen_ids:
+                    raise ValueError(f"policy.select returned duplicate req_id {req_id}")
                 if req_id not in by_id:
                     raise KeyError(f"policy.select returned unknown req_id {req_id}")
+                seen_ids.add(req_id)
                 request = by_id[req_id]
                 if request not in self._queue:
                     continue
@@ -154,7 +167,7 @@ class NetworkServer:
         ordered = self._ordered(now)
         route_hook = getattr(self._policy, "route", None)
         for request in ordered:
-            if request not in self._queue:
+            if request not in self._queue or request.link_id in self._in_flight:
                 continue
             pending_req = self._pending(request)
             chosen_path: Path | None
@@ -177,8 +190,7 @@ class NetworkServer:
             return list(self._queue)
         pending = [self._pending(r) for r in self._queue]
         order = self._policy.order(pending, now)
-        by_id = {r.link_id: r for r in self._queue}
-        return [by_id[i] for i in order]
+        return validate_policy_order(self._policy, self._queue, order)
 
     def _serve(self, request: LinkRequest, path: tuple[NodeId, ...], now: float) -> None:
         hop_pairs = list(zip(path, path[1:], strict=False))
@@ -213,14 +225,18 @@ class NetworkServer:
             hook(self._pending(request), end_to_end, now + latency)
 
         self.paths_used.append((request.tenant, path))
+        req_id = request.link_id
         request.remaining -= 1
         finished = request.remaining == 0
         if finished:
             self._queue.remove(request)
         self._busy.update(edges)
-        self._engine.call_later(swapped_at, lambda: self._release(edges))
+        self._in_flight.add(req_id)
+        self._engine.call_later(swapped_at, lambda: self._release(edges, req_id))
+        request.next_weights = [state]
         request.on_served(latency, [end_to_end], now - request.arrival, finished, 0.0)
 
-    def _release(self, edges: tuple[Edge, ...]) -> None:
+    def _release(self, edges: tuple[Edge, ...], req_id: int) -> None:
+        self._in_flight.discard(req_id)
         self._busy.difference_update(edges)
         self._advance()
