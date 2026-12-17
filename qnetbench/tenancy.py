@@ -58,6 +58,7 @@ from qnetbench.backends.reference.link import (
     ServiceUnit,
     StoredPair,
 )
+from qnetbench.backends.reference.network import NetworkServer
 from qnetbench.backends.reference.qstate import MemoryNoise
 from qnetbench.backends.reference.switch import SwitchServer
 from qnetbench.characterize.provenance import write_atomic
@@ -65,7 +66,7 @@ from qnetbench.contention import ContentionResult, Tenant, arrival_times
 from qnetbench.harness.runner import _checked_override, _parse_arbitration
 from qnetbench.metrics.report import compute_report
 from qnetbench.policies.base import Policy
-from qnetbench.topology import LinkModel, default_topology, line2
+from qnetbench.topology import Edge, LinkModel, Topology, default_topology, line2
 from qnetbench.trace.events import ContractViolation, EntanglementRequested, Event
 from qnetbench.trace.io import write_trace
 
@@ -136,16 +137,17 @@ class TenantsRun:
     link: LinkModel
     supply: str
     coherence_time: float
-    placement: Mapping[str, tuple[str, str]] | None = None  # leaves of a star, if not one link
+    placement: Mapping[str, tuple[str, str]] | None = None  # endpoints on a star or topology
+    topology: str | None = None
 
     def manifest(self) -> dict[str, object]:
-        star = (
-            {}
-            if self.placement is None
-            else {"placement": {name: list(leaves) for name, leaves in self.placement.items()}}
-        )
+        extra: dict[str, object] = {}
+        if self.topology is not None:
+            extra["topology"] = self.topology
+        if self.placement is not None:
+            extra["placement"] = {name: list(ends) for name, ends in self.placement.items()}
         return {
-            **star,
+            **extra,
             "arbitration": self.arbitration,
             "seed": self.seed,
             "supply": self.supply,
@@ -266,6 +268,59 @@ def _switch(
     )
 
 
+def _network(
+    engine: Engine,
+    tenants: Sequence[TenantSpec],
+    topology: Topology,
+    placement: Mapping[str, tuple[str, str]],
+    *,
+    policy: Policy | None,
+    model: ExecutionModel,
+    link: LinkModel,
+    classical_latency: float | None,
+    coherence_time: float,
+    supply: str,
+    seed: int,
+    supply_window: float,
+    supply_options: Mapping[str, Any] | None,
+) -> NetworkServer:
+    """A general multi-hop swapping server over `topology`, with per-edge supplies."""
+    missing = [t.name for t in tenants if t.name not in placement]
+    if missing:
+        raise ValueError(f"tenants with no placement on {topology.name!r}: {missing}")
+    if model.service != "on_demand" or model.service_unit != "pair":
+        raise NotImplementedError(
+            'a multi-hop topology supports service="on_demand" with service_unit="pair" only, '
+            f"got {model.service!r} and {model.service_unit!r}"
+        )
+    edge_supplies: dict[Edge, Any] = {}
+    for index, (u, v) in enumerate(topology.edges()):
+        edge_key = frozenset((u, v))
+        edge_link = topology.link(u, v)
+        edge_seed = int(np.random.SeedSequence([seed, 104729, index]).generate_state(1)[0])
+        supplier = _supply_backend(
+            supply,
+            edge_link,
+            classical_latency,
+            edge_seed,
+            supply_window,
+            **(supply_options or {}),
+        )
+        edge_supplies[edge_key] = (
+            lambda _src, _dst, pairs, s=supplier: s._sample_pairs("alice", "bob", pairs)
+        )
+    return NetworkServer(
+        engine,
+        topology,
+        edge_supplies,
+        placement,
+        policy=policy,
+        missed_deadline=model.missed_deadline,
+        announce_delay=link.attempt_latency if classical_latency is None else classical_latency,
+        hub_coherence=coherence_time if model.aging == "held_qubits" else math.inf,
+    )
+
+
 def run_tenants(
     tenants: Sequence[TenantSpec],
     *,
@@ -279,6 +334,7 @@ def run_tenants(
     supply_window: float = 1.0,
     supply_options: Mapping[str, Any] | None = None,
     placement: Mapping[str, tuple[str, str]] | None = None,
+    topology: Topology | None = None,
 ) -> TenantsRun:
     """Run `tenants` together, sharing one link, and return a trace for each.
 
@@ -307,8 +363,26 @@ def run_tenants(
     _reset(policy)
 
     engine = Engine()
-    server: LinkServer | SwitchServer
-    if placement is None:
+    server: LinkServer | SwitchServer | NetworkServer
+    if topology is not None:
+        if placement is None:
+            raise ValueError("`placement` is required when `topology` is given")
+        server = _network(
+            engine,
+            tenants,
+            topology,
+            placement,
+            policy=typing.cast("Policy | None", policy),
+            model=model,
+            link=link,
+            classical_latency=classical_latency,
+            coherence_time=coherence_time,
+            supply=supply,
+            seed=seed,
+            supply_window=supply_window,
+            supply_options=supply_options,
+        )
+    elif placement is None:
         supplier = _supply_backend(
             supply, link, classical_latency, seed, supply_window, **(supply_options or {})
         )
@@ -376,6 +450,7 @@ def run_tenants(
         supply=supply,
         coherence_time=coherence_time,
         placement=None if placement is None else dict(placement),
+        topology=None if topology is None else topology.name,
     )
 
 
