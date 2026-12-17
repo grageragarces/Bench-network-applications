@@ -93,8 +93,16 @@ class FidelityAwareRouting:
 
     name = "fidelity_aware"
 
-    def __init__(self, *, max_hops: int | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        max_hops: int | None = None,
+        max_detour: int = 3,
+        max_paths: int = 64,
+    ) -> None:
         self._max_hops = max_hops
+        self._max_detour = max_detour
+        self._max_paths = max_paths
 
     def order(self, pending: list[PendingRequest], now: SimTime) -> list[int]:
         def key(p: PendingRequest) -> tuple[float, float, int]:
@@ -108,11 +116,22 @@ class FidelityAwareRouting:
         topology: Topology,
         busy_edges: frozenset[Edge],
     ) -> Path | None:
+        hop_cap = self._max_hops
+        if hop_cap is None:
+            try:
+                min_hops = (
+                    len(topology.shortest_path(request.src, request.dst, excluded_edges=busy_edges))
+                    - 1
+                )
+            except ValueError:
+                return None
+            hop_cap = min_hops + self._max_detour
         candidates = topology.all_simple_paths(
             request.src,
             request.dst,
-            max_hops=self._max_hops,
+            max_hops=hop_cap,
             excluded_edges=busy_edges,
+            max_paths=self._max_paths,
         )
         if not candidates:
             return None
@@ -133,8 +152,15 @@ class MaxEdgeDisjointRouting:
 
     name = "max_matching"
 
-    def __init__(self, *, max_hops: int | None = None, max_paths_per_request: int = 4) -> None:
+    def __init__(
+        self,
+        *,
+        max_hops: int | None = None,
+        max_detour: int = 2,
+        max_paths_per_request: int = 4,
+    ) -> None:
         self._max_hops = max_hops
+        self._max_detour = max_detour
         self._max_paths = max_paths_per_request
 
     def order(self, pending: list[PendingRequest], now: SimTime) -> list[int]:
@@ -150,12 +176,22 @@ class MaxEdgeDisjointRouting:
         ordered = sorted(pending, key=lambda p: (p.request_time, p.req_id))
         candidates: list[tuple[PendingRequest, list[tuple[list[NodeId], frozenset[Edge]]]]] = []
         for req in ordered:
+            hop_cap = self._max_hops
+            if hop_cap is None:
+                try:
+                    min_hops = (
+                        len(topology.shortest_path(req.src, req.dst, excluded_edges=busy_edges)) - 1
+                    )
+                except ValueError:
+                    continue
+                hop_cap = min_hops + self._max_detour
             paths = topology.all_simple_paths(
                 req.src,
                 req.dst,
-                max_hops=self._max_hops,
+                max_hops=hop_cap,
                 excluded_edges=busy_edges,
-            )[: self._max_paths]
+                max_paths=self._max_paths,
+            )
             if paths:
                 candidates.append((req, [(p, frozenset(path_edges(p))) for p in paths]))
 

@@ -102,33 +102,51 @@ class Topology:
         *,
         max_hops: int | None = None,
         excluded_edges: Collection[Edge] = (),
+        max_paths: int | None = None,
     ) -> list[list[NodeId]]:
-        """Return all simple paths from `src` to `dst`, ordered by hop count then node name."""
+        """Return simple paths from `src` to `dst`, ordered by hop count then node name.
+
+        Uses iterative deepening by hop count so `max_paths` stops early with the
+        shortest (and lexicographically first) paths even on large grids.
+        """
         if src not in self.nodes:
             raise KeyError(f"node {src!r} is not in topology {self.name!r}")
         if dst not in self.nodes:
             raise KeyError(f"node {dst!r} is not in topology {self.name!r}")
+        if max_paths is not None and max_paths < 1:
+            raise ValueError(f"max_paths must be at least 1, got {max_paths}")
         if src == dst:
             return [[src]]
         blocked = set(excluded_edges)
-        limit = (len(self.nodes) - 1) if max_hops is None else max_hops
+        try:
+            min_hops = len(self.shortest_path(src, dst, excluded_edges=blocked)) - 1
+        except ValueError:
+            return []
+        limit = (len(self.nodes) - 1) if max_hops is None else min(max_hops, len(self.nodes) - 1)
+        if limit < min_hops:
+            return []
+
         paths: list[list[NodeId]] = []
 
-        def dfs(curr: NodeId, path: list[NodeId], seen: set[NodeId]) -> None:
-            if len(path) - 1 >= limit:
-                return
+        def dfs(curr: NodeId, path: list[NodeId], seen: set[NodeId], remaining: int) -> bool:
+            if remaining == 1:
+                if self.has_link(curr, dst) and frozenset((curr, dst)) not in blocked:
+                    paths.append([*path, dst])
+                    if max_paths is not None and len(paths) >= max_paths:
+                        return True
+                return False
             for nxt in self.neighbors(curr):
-                if nxt in seen or frozenset((curr, nxt)) in blocked:
+                if nxt == dst or nxt in seen or frozenset((curr, nxt)) in blocked:
                     continue
-                if nxt == dst:
-                    paths.append([*path, nxt])
-                else:
-                    seen.add(nxt)
-                    dfs(nxt, [*path, nxt], seen)
-                    seen.remove(nxt)
+                seen.add(nxt)
+                if dfs(nxt, [*path, nxt], seen, remaining - 1):
+                    return True
+                seen.remove(nxt)
+            return False
 
-        dfs(src, [src], {src})
-        paths.sort(key=lambda p: (len(p), p))
+        for target_hops in range(min_hops, limit + 1):
+            if dfs(src, [src], {src}, target_hops):
+                break
         return paths
 
 
