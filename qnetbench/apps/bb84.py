@@ -62,8 +62,9 @@ class BB84:
             use_x = host.rng.random() < 0.5
             if use_x:
                 qubit.apply(Gate.H)  # measure in the X basis
-            host.record_measurement(Basis.X if use_x else Basis.Z, 0)
-            bits.append(qubit.measure(Basis.Z))
+            bit = qubit.measure(Basis.Z)
+            host.record_measurement(Basis.X if use_x else Basis.Z, bit)
+            bits.append(bit)
             bases.append(1 if use_x else 0)
         return self._reconcile(cls, bases, bits, rounds, first=False)
 
