@@ -229,6 +229,7 @@ class NetworkServer:
         self._busy.update(edges)
         self._in_flight.add(req_id)
         self._engine.call_later(swapped_at, lambda: self._release(edges, req_id))
+        request.next_weights = [state]
         request.on_served(latency, [end_to_end], now - request.arrival, finished, 0.0)
 
     def _release(self, edges: tuple[Edge, ...], req_id: int) -> None:

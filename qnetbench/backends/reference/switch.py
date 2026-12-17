@@ -128,10 +128,11 @@ class SwitchServer:
         # it decays with twice the rate of one qubit.
         aged_a = _age_fidelity(fidelity_a, swapped_at - latency_a, self._hub_coherence / 2)
         aged_b = _age_fidelity(fidelity_b, swapped_at - latency_b, self._hub_coherence / 2)
-        end_to_end = swap(
+        end_state = swap(
             leg_weights(fidelity_a, aged_a, self._noise),
             leg_weights(fidelity_b, aged_b, self._noise),
-        )[0]
+        )
+        end_to_end = end_state[0]
         latency = swapped_at + self._announce_delay
         hook = getattr(self._policy, "on_delivery", None)
         if hook is not None:
@@ -144,6 +145,8 @@ class SwitchServer:
         # Book the release before the delivery wakes anyone, so the legs are already free
         # when the woken applications ask for their next pair.
         self._engine.call_later(swapped_at, lambda: self._release(a, b))
+        if self._noise != "depolarizing":
+            request.next_weights = [end_state]
         request.on_served(latency, [end_to_end], now - request.arrival, finished, 0.0)
 
     def _release(self, a: NodeId, b: NodeId) -> None:

@@ -22,6 +22,7 @@ from qnetbench.policies.base import PendingRequest, Policy
 ServiceUnit = Literal["pair", "request"]
 MissedDeadline = Literal["serve_late", "drop"]
 StoredPair = Literal["newest", "oldest"]
+BellWeights = tuple[float, float, float, float]  # Bell-diagonal (Φ+, Ψ+, Φ-, Ψ-)
 Supply = Callable[[NodeId, NodeId, int], tuple[float, list[float]]]
 
 
@@ -40,6 +41,8 @@ class LinkRequest:
     on_dropped: Callable[[int], None]  # called with the number of pairs not delivered
     tenant: str = ""
     link_id: int = -1
+    # Optional exact Bell-diagonal state(s) composed by a multi-hop/switch server.
+    next_weights: list[BellWeights] | None = None
 
     def effective_deadline(self) -> float:
         return self.pending().effective_deadline()
