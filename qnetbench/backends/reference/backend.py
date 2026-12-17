@@ -502,7 +502,9 @@ class ReferenceBackend:
             weights = req.next_weights
             req.next_weights = None
             age = waited if self.queue_wait_aging else stored
-            self._deliver(transfer, link_latency, sampled, self.pair_age + age, last, stored, weights)
+            self._deliver(
+                transfer, link_latency, sampled, self.pair_age + age, last, stored, weights
+            )
 
         def dropped(pairs: int) -> None:
             self._deliver(transfer, 0.0, [_MAXIMALLY_MIXED] * pairs, self.pair_age, True, 0.0)

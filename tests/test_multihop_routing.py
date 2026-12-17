@@ -7,6 +7,7 @@ import statistics
 import pytest
 
 from qnetbench.api.types import Demand
+from qnetbench.backends.reference.engine import ApplicationFailure
 from qnetbench.policies import (
     FidelityAwareRouting,
     MaxEdgeDisjointRouting,
@@ -23,7 +24,7 @@ from qnetbench.tenancy import (
     run_tenants,
 )
 from qnetbench.topology import LinkModel, chain, dumbbell, graph, grid, ring
-from qnetbench.trace.events import EntanglementDelivered
+from qnetbench.trace.events import EntanglementDelivered, Measurement
 
 
 def test_standard_multihop_topology_builders() -> None:
@@ -312,3 +313,125 @@ def test_routing_policies_registered_and_validation_errors() -> None:
             placement={"q": ("n0", "n2")},
             model=ExecutionModel(service="ticks"),
         )
+
+
+def test_multipath_multi_pair_requests_preserve_causal_delivery_order() -> None:
+    """Regression test for #20: n=2 requests on a multi-path graph must never wake
+    the tenant before both pairs' EntanglementDelivered timestamps."""
+    topo = graph(
+        "two_disjoint",
+        [
+            ("a", "b", LinkModel(50e-3, 0.99, 0.0)),
+            ("a", "r", LinkModel(1e-3, 0.99, 0.0)),
+            ("r", "b", LinkModel(1e-3, 0.99, 0.0)),
+        ],
+    )
+    for pol in ("fifo", "shortest_path", "fidelity_aware", "max_matching"):
+        run = run_tenants(
+            [
+                TenantSpec("qec", "distributed_syndrome", {"cycles": 4, "basis": "both"}),
+                TenantSpec("bg", "qkd", {"rounds": 16}),
+            ],
+            seed=0,
+            arbitration=f"policy:{pol}",
+            link=LinkModel(1e-3, 0.99, 0.0),
+            classical_latency=1e-3,
+            model=ExecutionModel(arrivals="closed_loop"),
+            topology=topo,
+            placement={"qec": ("a", "b"), "bg": ("a", "r")},
+        )
+        evs = run.traces["qec"]
+        deliv: dict[int, list[float]] = {}
+        for ev in evs:
+            if isinstance(ev, EntanglementDelivered):
+                deliv.setdefault(ev.req_id, []).append(ev.t)
+        meas = [ev.t for ev in evs if isinstance(ev, Measurement)]
+        for req_id, dtimes in sorted(deliv.items()):
+            assert len(dtimes) == 2
+            cycle_meas = meas[req_id * 4 : (req_id + 1) * 4]
+            assert min(cycle_meas) + 1e-12 >= max(dtimes)
+
+
+def test_multihop_preserves_bell_diagonal_noise_shape() -> None:
+    """Regression test for #21: pure dephasing / bit-flip multi-hop chains must deliver
+    matching Bell-diagonal states rather than falling back to Werner pairs."""
+    deph_chain = chain(3, link=LinkModel(1 / 160, 0.6, 0.0, "dephasing"))
+    z_run = run_tenants(
+        [TenantSpec("zcheck", "distributed_syndrome", {"cycles": 24, "basis": "z"})],
+        seed=0,
+        classical_latency=1e-3,
+        model=ExecutionModel(aging="none"),
+        topology=deph_chain,
+        placement={"zcheck": ("n0", "n2")},
+    )
+    assert application_utility(z_run.traces["zcheck"]) == 1.0
+
+    flip_chain = chain(3, link=LinkModel(1 / 160, 0.6, 0.0, "bit_flip"))
+    x_run = run_tenants(
+        [TenantSpec("xcheck", "distributed_syndrome", {"cycles": 24, "basis": "x"})],
+        seed=0,
+        classical_latency=1e-3,
+        model=ExecutionModel(aging="none"),
+        topology=flip_chain,
+        placement={"xcheck": ("n0", "n2")},
+    )
+    assert application_utility(x_run.traces["xcheck"]) == 1.0
+
+
+def test_malformed_policy_order_raises_on_all_servers() -> None:
+    """Regression test for #22: Policy.order() dropping or duplicating req_ids must fail fast."""
+    from qnetbench.policies import register_policy
+    from qnetbench.policies.builtin import _REGISTRY
+
+    class _DroppingPolicy:
+        name = "dropping_order_test"
+
+        def order(self, pending: list[PendingRequest], now: float) -> list[int]:
+            return [pending[0].req_id]  # drops remaining requests
+
+    register_policy(_DroppingPolicy())
+    try:
+        # Three contending tenants ensure len(queue) >= 2 at arbitration time.
+        tenants = [
+            TenantSpec("a", "qkd", {"rounds": 8}),
+            TenantSpec("b", "qkd", {"rounds": 8}),
+            TenantSpec("c", "qkd", {"rounds": 8}),
+        ]
+        common = {
+            "seed": 0,
+            "arbitration": "policy:dropping_order_test",
+            "link": LinkModel(1 / 160, 0.99, 0.0),
+            "classical_latency": 1e-3,
+            "model": ExecutionModel(arrivals="closed_loop"),
+        }
+        with pytest.raises((ValueError, ApplicationFailure), match="invalid order"):
+            run_tenants(tenants, **common)
+        with pytest.raises((ValueError, ApplicationFailure), match="invalid order"):
+            run_tenants(
+                tenants,
+                placement={"a": ("L1", "L2"), "b": ("L1", "L3"), "c": ("L1", "L4")},
+                **common,
+            )
+        with pytest.raises((ValueError, ApplicationFailure), match="invalid order"):
+            run_tenants(
+                tenants,
+                topology=chain(3, link=LinkModel(1 / 160, 0.99, 0.0)),
+                placement={"a": ("n0", "n2"), "b": ("n0", "n2"), "c": ("n0", "n2")},
+                **common,
+            )
+    finally:
+        _REGISTRY.pop("dropping_order_test", None)
+
+
+def test_bounded_path_enumeration_handles_large_grid() -> None:
+    """Regression test for #23: max_paths and routing detour caps prevent grid blowup."""
+    g6 = grid(6, 6, link=LinkModel(1 / 160, 0.99, 0.0))
+    paths = g6.all_simple_paths("r0c0", "r5c5", max_paths=32)
+    assert len(paths) == 32
+    assert all(len(p) == 11 for p in paths)  # shortest paths on 6x6 have 10 hops (11 nodes)
+
+    router = FidelityAwareRouting()
+    req = PendingRequest(0, "r0c0", "r5c5", 1, Demand(min_fidelity=0.8), 0.0, "t")
+    chosen = router.route(req, g6, frozenset())
+    assert chosen is not None
+    assert chosen[0] == "r0c0" and chosen[-1] == "r5c5"
