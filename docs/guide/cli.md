@@ -1,22 +1,23 @@
 # Command line
 
-Installing the package puts a single `qnetbench` executable on your path, with six
+Installing the package puts a single `qnetbench` executable on your path, with seven
 subcommands. Each one is a thin wrapper over a Python entry point, so anything the
-CLI does is also available from a script — the Python equivalent is given under
-each command.
+CLI does is also available from a script — the Python equivalent is given under each
+command.
 
 ```console
 $ qnetbench --help
-usage: qnetbench [-h] {run,list,characterize,spec,corpus,contention} ...
+usage: qnetbench [-h] {run,list,characterize,spec,corpus,contention,score} ...
 
 positional arguments:
-  {run,list,characterize,spec,corpus,contention}
+  {run,list,characterize,spec,corpus,contention,score}
     run                 run one application and print its report
     list                list available apps and policies
     characterize        measure demand signatures (one app, or all core apps)
     spec                write the versioned trace + metric JSON Schemas
     corpus              write the published reference traces + manifest
     contention          compare scheduling policies on contended workload mixes
+    score               evaluate scheduling policies on the five canonical multi-tenant scenarios
 ```
 
 ---
@@ -30,6 +31,7 @@ $ qnetbench run --help
 usage: qnetbench run [-h] [--backend BACKEND] [--arbitration ARBITRATION]
                      [--seed SEED] [--out OUT] [--json]
                      [--link-fidelity F] [--fidelity-std S] [--attempt-latency T]
+                     [--link-noise {depolarizing,dephasing,bit_flip}]
                      [--min-fidelity F] [--latency-budget T]
                      [--staleness-tolerance T] [--priority P]
                      APP
@@ -38,35 +40,38 @@ usage: qnetbench run [-h] [--backend BACKEND] [--arbitration ARBITRATION]
 | Option | Default | Meaning |
 |---|---|---|
 | `APP` | — | any name from `qnetbench list --all` |
-| `--backend` | `reference` | `reference`, `sequence`, or `netsquid` |
-| `--arbitration` | `native` | `native`, or `policy:fifo` / `policy:fidelity_first` / `policy:edf`; recorded in the trace, but a single application has nothing to arbitrate |
+| `--backend` | `reference` | `reference`, `stabilizer`, `sequence`, or `netsquid` |
+| `--arbitration` | `native` | `native`, or `policy:<name>` (recorded in the trace; single apps have no contention) |
 | `--seed` | `0` | seeds every RNG in the run; runs are deterministic in it |
 | `--out PATH` | — | also write the run's JSONL trace to `PATH` |
 | `--json` | off | print the report as JSON instead of the text rendering |
 | `--link-fidelity`, `--fidelity-std` | `0.95`, `0.01` | mean and spread of delivered fidelity, on every link of the default topology |
-| `--attempt-latency` | `0.001` | seconds per delivered pair on the reference backend; the simulator backends currently use it as the classical delay |
+| `--attempt-latency` | `0.001` | seconds per delivered pair on the reference/stabilizer backends; simulator backends use it as classical delay |
+| `--link-noise` | `depolarizing` | Bell-diagonal noise shape: `depolarizing` (Werner), `dephasing` ($\Phi^-$), or `bit_flip` ($\Psi^+$) |
 | `--min-fidelity`, `--latency-budget`, `--staleness-tolerance`, `--priority` | the application's own | replace that contract field on every entanglement request; a latency budget also clears the application's own deadline |
 
 ```bash
 qnetbench run qkd
+qnetbench run distributed_syndrome --link-noise dephasing
+qnetbench run dqc_ghz10 --backend stabilizer
 qnetbench run dqc_qft8 --backend sequence --seed 3
 qnetbench run distributed_gate --out run.jsonl --json
-qnetbench run qkd --link-fidelity 0.99 --min-fidelity 0.85   # vary link and contract
+qnetbench run qkd --link-fidelity 0.99 --min-fidelity 0.85
 ```
 
 An unknown app name or an out-of-range contract exits `2` with the reason on stderr. An
 application that raises exits `1`, naming the role and the error. An unknown backend or a
 missing simulator extra raises with the install command you need.
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.harness import run_once
-    from qnetbench.metrics import compute_report, render
+```python
+from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report, render
 
-    events = run_once("bqc", seed=0, backend="reference", arbitration="policy:edf")
-    print(render(compute_report(events)))
-    ```
+events = run_once("bqc", seed=0, backend="reference", arbitration="policy:edf")
+print(render(compute_report(events)))
+```
 
 See [Running benchmarks](running.md) for the arguments `run_once` accepts that the
 CLI does not expose (other topologies, per-run config, pair aging).
@@ -75,29 +80,70 @@ CLI does not expose (other topologies, per-run config, pair aging).
 
 ## `qnetbench list`
 
-Print the available benchmarks and policies.
+Print the available benchmarks, policies, and canonical scoring scenarios.
 
 ```bash
-qnetbench list          # the 27 core protocols
-qnetbench list --all    # the full 67-entry catalog
+qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
+qnetbench list --all    # the full 72-entry catalog
 ```
 
 The **core** is the set of distinct protocols that CI, the reference corpus and the
 cross-backend equivalence suite all iterate. The **catalog** adds the generated
 distributed-circuit instances and the contributed protocols; every catalog entry is
-runnable by name. See
-[Applications](applications.md).
+runnable by name. See [Applications](applications.md).
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.apps import available_apps, catalog_apps
-    from qnetbench.policies import available_policies
+```python
+from qnetbench.apps import available_apps, catalog_apps
+from qnetbench.policies import available_policies
+from qnetbench.scenarios import available_scenarios
 
-    len(available_apps())   # 27
-    len(catalog_apps())     # 67
-    available_policies()    # ['edf', 'fidelity_first', 'fifo']
-    ```
+len(available_apps())   # 27
+len(catalog_apps())     # 72
+available_policies()    # ['edf', 'fidelity_aware', 'fidelity_first', 'fifo', 'max_matching', 'shortest_path']
+available_scenarios()   # ['deadline_heavy', 'fidelity_heavy', 'verifiers', 'gates', 'switch']
+```
+
+---
+
+## `qnetbench score`
+
+Evaluate one or more scheduling policies (built-in names or `module.path:Object` specs)
+on the five canonical multi-tenant scenarios (`deadline_heavy`, `fidelity_heavy`,
+`verifiers`, `gates`, `switch`) alongside the built-in baselines (`fifo`,
+`fidelity_first`, `edf`).
+
+```console
+$ qnetbench score --help
+usage: qnetbench score [-h] [--policy SPEC] [--scenario NAME] [--seeds N]
+                       [--supply {reference,sequence,netsquid}]
+                       [--no-baselines] [--json]
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--policy SPEC` | built-in baselines | policy name or `module.path:Object` (repeatable) |
+| `--scenario NAME` | all 5 scenarios | filter to one or more canonical scenarios (repeatable) |
+| `--seeds N` | scenario default | override the number of seeds averaged per scenario |
+| `--supply` | `reference` | entanglement supply backend (`reference`, `sequence`, or `netsquid`) |
+| `--no-baselines` | off | evaluate only the explicitly passed `--policy` specs |
+| `--json` | off | emit machine-readable JSON scores |
+
+```bash
+qnetbench score --policy mypkg.sched:MyPolicy
+qnetbench score --policy mypkg.sched:MyPolicy --scenario verifiers --scenario switch --seeds 16
+qnetbench score --policy mypkg.sched:MyPolicy --no-baselines --json
+```
+
+**Python equivalent:**
+
+```python
+from qnetbench.scenarios import render_scores, score_policies
+
+scores = score_policies(["fifo", "edf", "mypkg.sched:MyPolicy"], scenarios=["verifiers"], seeds=16)
+print(render_scores(scores))
+```
 
 ---
 
@@ -134,14 +180,14 @@ Writing to `--out` stamps the directory with a manifest *before* the run, so a r
 that dies half way leaves a manifest saying so rather than a directory that looks
 finished. See [Characterization](characterization.md).
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.characterize import characterize_app, render_table
+```python
+from qnetbench.characterize import characterize_app, render_table
 
-    signature, curves = characterize_app("qkd", seeds=range(8))
-    print(render_table([signature]))
-    ```
+signature, curves = characterize_app("qkd", seeds=range(8))
+print(render_table([signature]))
+```
 
 ---
 
@@ -158,13 +204,13 @@ The schemas are generated, never hand-written, and a test regenerates and diffs
 them — so the committed contract cannot drift from the code. See the
 [trace and metric spec](../specs/README.md).
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.spec import trace_json_schema, metric_json_schema, write_specs
+```python
+from qnetbench.spec import trace_json_schema, metric_json_schema, write_specs
 
-    write_specs("docs/specs")
-    ```
+write_specs("docs/specs")
+```
 
 ---
 
@@ -185,21 +231,21 @@ suite's workloads without installing anything. `--check` separates byte-identica
 from those differing only by float rounding, and exits `1` on anything else. See
 [Traces](traces.md#reproducibility).
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.spec import check_reference_corpus, generate_reference_corpus
+```python
+from qnetbench.spec import check_reference_corpus, generate_reference_corpus
 
-    manifest = generate_reference_corpus("traces", seed=0)
-    check = check_reference_corpus("traces")
-    ```
+manifest = generate_reference_corpus("traces", seed=0)
+check = check_reference_corpus("traces")
+```
 
 ---
 
 ## `qnetbench contention`
 
 Compare the scheduling policies on two contended workload mixes, replicated over
-independent arrival draws.
+independent arrival draws (queueing model).
 
 ```console
 $ qnetbench contention
@@ -235,13 +281,13 @@ The mixes share no best policy in 32 of 32 draws.
 To vary the mixes or burstiness, drive [`qnetbench.contention`](contention.md) from
 Python.
 
-=== "Python"
+**Python equivalent:**
 
-    ```python
-    from qnetbench.contention import render_replicated, replicated_experiment
+```python
+from qnetbench.contention import render_replicated, replicated_experiment
 
-    print(render_replicated(replicated_experiment(capacity=140.0)))
-    ```
+print(render_replicated(replicated_experiment(capacity=140.0)))
+```
 
 ---
 
@@ -251,7 +297,7 @@ Python.
 |---|---|
 | `0` | success |
 | `1` | an application raised, or `corpus --check` found a real difference |
-| `2` | unknown application name (the message names `list --all`), or an invalid contract |
+| `2` | unknown application/scenario/policy name, or an invalid contract or option |
 
 Anything else propagates as a Python traceback, such as a missing simulator extra or an
 unknown backend.

@@ -11,7 +11,7 @@ submitted the request or released the link, and only one context runs at a time.
 from __future__ import annotations
 
 import itertools
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
@@ -22,6 +22,7 @@ from qnetbench.policies.base import PendingRequest, Policy
 ServiceUnit = Literal["pair", "request"]
 MissedDeadline = Literal["serve_late", "drop"]
 StoredPair = Literal["newest", "oldest"]
+BellWeights = tuple[float, float, float, float]  # Bell-diagonal (Φ+, Ψ+, Φ-, Ψ-)
 Supply = Callable[[NodeId, NodeId, int], tuple[float, list[float]]]
 
 
@@ -40,6 +41,8 @@ class LinkRequest:
     on_dropped: Callable[[int], None]  # called with the number of pairs not delivered
     tenant: str = ""
     link_id: int = -1
+    # Optional exact Bell-diagonal state(s) composed by a multi-hop/switch server.
+    next_weights: list[BellWeights] | None = None
 
     def effective_deadline(self) -> float:
         return self.pending().effective_deadline()
@@ -60,6 +63,19 @@ class RequestServer(Protocol):
     """What an application's backend needs from whatever serves its pairs: one link or a switch."""
 
     def submit(self, request: LinkRequest) -> None: ...
+
+
+def validate_policy_order(
+    policy: Policy, queue: Sequence[LinkRequest], order: Sequence[int]
+) -> list[LinkRequest]:
+    """Verify `policy.order()` returned an exact permutation of `queue`'s link IDs."""
+    by_id = {r.link_id: r for r in queue}
+    if len(order) != len(queue) or set(order) != by_id.keys():
+        raise ValueError(
+            f"policy {policy.name!r} returned invalid order {list(order)!r}; "
+            f"expected a permutation of {sorted(by_id)}"
+        )
+    return [by_id[i] for i in order]
 
 
 class LinkServer:
@@ -202,8 +218,7 @@ class LinkServer:
         if self._policy is None or len(self._queue) == 1:
             return self._queue[0]  # `native` is first come, first served
         order = self._policy.order([r.pending() for r in self._queue], now)
-        by_id = {r.link_id: r for r in self._queue}
-        return by_id[order[0]]
+        return validate_policy_order(self._policy, self._queue, order)[0]
 
     def _tell_policy(self, request: LinkRequest, fidelities: list[float], at: float) -> None:
         hook = getattr(self._policy, "on_delivery", None)

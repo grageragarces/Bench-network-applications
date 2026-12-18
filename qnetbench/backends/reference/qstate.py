@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -78,6 +78,49 @@ class _Memory:
     rng: np.random.Generator
     last: dict[int, float] = field(default_factory=dict)  # when each qubit was last settled
     owner: dict[int, str] = field(default_factory=dict)  # which node holds each qubit
+
+
+class StateRegister(Protocol):
+    """Minimal quantum-register surface used by `ReferenceBackend`."""
+
+    @property
+    def n(self) -> int: ...
+
+    def enable_memory(
+        self,
+        clock: Callable[[], float],
+        coherence_time: float,
+        noise: MemoryNoise,
+        rng: np.random.Generator,
+    ) -> None: ...
+
+    def stamp(self, qid: int, when: float, node: str) -> None: ...
+
+    def reassign(self, qid: int, node: str) -> None: ...
+
+    def pause(self, node: str, duration: float) -> None: ...
+
+    def aged_fidelity(self, fidelity: float, age: float) -> float: ...
+
+    def settle(self, qid: int) -> None: ...
+
+    def alloc(self) -> int: ...
+
+    def apply_gate(self, qid: int, name: str, params: tuple[float, ...] = ()) -> None: ...
+
+    def cnot(self, control: int, target: int) -> None: ...
+
+    def cz(self, control: int, target: int) -> None: ...
+
+    def measure(self, qid: int, basis: str = "Z") -> int: ...
+
+    def free(self, qid: int) -> None: ...
+
+    def depolarize(self, qid: int, fidelity: float) -> None: ...
+
+    def make_bell_pair(
+        self, fidelity: float, weights: tuple[float, float, float, float] | None = None
+    ) -> tuple[int, int]: ...
 
 
 class Register:
@@ -173,6 +216,9 @@ class Register:
         self._state = np.kron(self._state, np.array([1, 0], dtype=complex))
         return qid
 
+    def apply_gate(self, qid: int, name: str, params: tuple[float, ...] = ()) -> None:
+        self.apply_1q(qid, gate_matrix(name, params))
+
     def apply_1q(self, qid: int, matrix: NDArray[np.complex128]) -> None:
         pos, n = self._pos(qid), self.n
         psi = self._state.reshape([2] * n)
@@ -180,24 +226,32 @@ class Register:
         psi = np.moveaxis(psi, 0, pos)
         self._state = psi.reshape(2**n)
 
-    def _bit(self, index: int, pos: int) -> int:
-        return (index >> (self.n - 1 - pos)) & 1
-
     def cnot(self, control: int, target: int) -> None:
-        # CNOT just permutes basis amplitudes: where the control bit is set, the
-        # target bit flips. Build that permutation of indices and reorder the state.
+        # CNOT swaps the |0> and |1> subspaces of `target` wherever `control` is |1>.
         c, t, n = self._pos(control), self._pos(target), self.n
-        perm = np.arange(2**n)
-        for i in range(2**n):
-            if self._bit(i, c):
-                perm[i] = i ^ (1 << (n - 1 - t))
-        self._state = self._state[np.argsort(perm)]
+        if c == t:
+            raise ValueError("control and target must be distinct qubits")
+        psi = self._state.reshape([2] * n)
+        sl0: list[int | slice] = [slice(None)] * n
+        sl1: list[int | slice] = [slice(None)] * n
+        sl0[c], sl0[t] = 1, 0
+        sl1[c], sl1[t] = 1, 1
+        idx0, idx1 = tuple(sl0), tuple(sl1)
+        tmp = psi[idx0].copy()
+        psi[idx0] = psi[idx1]
+        psi[idx1] = tmp
+        self._state = psi.reshape(2**n)
 
     def cz(self, control: int, target: int) -> None:
         c, t, n = self._pos(control), self._pos(target), self.n
-        for i in range(2**n):
-            if self._bit(i, c) and self._bit(i, t):
-                self._state[i] = -self._state[i]
+        if c == t:
+            raise ValueError("control and target must be distinct qubits")
+        psi = self._state.reshape([2] * n)
+        sl: list[int | slice] = [slice(None)] * n
+        sl[c] = 1
+        sl[t] = 1
+        psi[tuple(sl)] *= -1
+        self._state = psi.reshape(2**n)
 
     def measure(self, qid: int, basis: str = "Z") -> int:
         """Destructively measure a qubit: sample an outcome, collapse the register
@@ -213,18 +267,22 @@ class Register:
 
         # Sample the outcome from the probability of the qubit being |1>.
         pos, n = self._pos(qid), self.n
-        probs = np.abs(self._state) ** 2
-        p1 = float(sum(probs[i] for i in range(2**n) if self._bit(i, pos)))
+        psi = self._state.reshape([2] * n)
+        sl: list[int | slice] = [slice(None)] * n
+        sl[pos] = 1
+        sub1 = psi[tuple(sl)]
+        p1 = float(np.sum(np.abs(sub1) ** 2))
         outcome = 1 if self._rng.random() < p1 else 0
         if (outcome == 1 and p1 == 0.0) or (outcome == 0 and p1 == 1.0):
             outcome = 1 - outcome  # guard a numerically impossible sample
 
         # Project onto the outcome by slicing that qubit's axis, renormalize the
         # surviving amplitudes, and drop the axis — the qubit is now gone.
-        psi = self._state.reshape([2] * n)
-        sl: list[int | slice] = [slice(None)] * n
-        sl[pos] = outcome
-        reduced = np.asarray(psi[tuple(sl)]).reshape(2 ** (n - 1))
+        if outcome == 1:
+            reduced = np.asarray(sub1).reshape(2 ** (n - 1))
+        else:
+            sl[pos] = 0
+            reduced = np.asarray(psi[tuple(sl)]).reshape(2 ** (n - 1))
         norm = float(np.linalg.norm(reduced))
         self._state = reduced / norm
         self._ids.pop(pos)
@@ -258,7 +316,14 @@ class Register:
         self.apply_1q(a, _H)
         self.cnot(a, b)
         if weights is not None:
-            k = int(self._rng.choice(4, p=np.asarray(weights) / sum(weights)))
+            arr = np.asarray(weights, dtype=float)
+            total = float(arr.sum())
+            if arr.shape != (4,) or not np.all(np.isfinite(arr)) or np.any(arr < 0.0) or total <= 0:
+                raise ValueError(
+                    "Bell weights must be 4 finite non-negative numbers with positive sum, "
+                    f"got {weights!r}"
+                )
+            k = int(self._rng.choice(4, p=arr / total))
             if k:
                 self.apply_1q(b, (_X, _Z, _Y)[k - 1])
             return a, b

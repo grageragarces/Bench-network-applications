@@ -26,13 +26,17 @@ from qnetbench.apps.conference_key import ConferenceKey
 from qnetbench.apps.distillation import Distillation
 from qnetbench.apps.distilled_gate import DistilledGate
 from qnetbench.apps.distributed_gate import DistributedGate
+from qnetbench.apps.distributed_syndrome import DistributedSyndrome
 from qnetbench.apps.dqc import DQC
 from qnetbench.apps.heralded_teleport import HeraldedTeleport
 from qnetbench.apps.leader_election import LeaderElection
+from qnetbench.apps.mdi_qkd import MDIQKD
 from qnetbench.apps.multihop_qkd import MultihopQKD
 from qnetbench.apps.oblivious_transfer import ObliviousTransfer
 from qnetbench.apps.position_verification import PositionVerification
 from qnetbench.apps.qkd import QKD
+from qnetbench.apps.quantum_digital_signatures import QuantumDigitalSignatures
+from qnetbench.apps.quantum_money import QuantumMoney
 from qnetbench.apps.secret_sharing import SecretSharing
 from qnetbench.apps.shared_randomness import SharedRandomness
 from qnetbench.apps.six_state import SixState
@@ -82,7 +86,14 @@ _CORE_REGISTRY: dict[str, Application] = {app.name: app for app in _CORE}
 # Hand-written protocols outside the core: runnable by name and covered by the
 # full-catalog CI test, but not part of the published corpus. Promoting one is a
 # move into `_CORE` plus a corpus regeneration.
-_CONTRIBUTED: tuple[Application, ...] = (TieAudit(), StarSwitchRouting())
+_CONTRIBUTED: tuple[Application, ...] = (
+    TieAudit(),
+    StarSwitchRouting(),
+    DistributedSyndrome(),
+    MDIQKD(),
+    QuantumMoney(),
+    QuantumDigitalSignatures(),
+)
 
 _CIRCUIT_FAMILIES = {
     "ghz": ghz,
@@ -155,12 +166,16 @@ __all__ = [
     "Distillation",
     "DistilledGate",
     "DistributedGate",
+    "DistributedSyndrome",
     "EntanglementSwap",
     "HeraldedTeleport",
     "LeaderElection",
+    "MDIQKD",
     "MultihopQKD",
     "ObliviousTransfer",
     "PositionVerification",
+    "QuantumDigitalSignatures",
+    "QuantumMoney",
     "SecretSharing",
     "SharedRandomness",
     "SixState",

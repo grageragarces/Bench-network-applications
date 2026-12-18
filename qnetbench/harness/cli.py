@@ -14,6 +14,7 @@ from qnetbench.characterize.curves import SEEDS
 from qnetbench.harness.runner import run_once
 from qnetbench.metrics import compute_report, render
 from qnetbench.policies import available_policies
+from qnetbench.scenarios import available_scenarios
 from qnetbench.topology import LinkModel, Topology, default_topology
 from qnetbench.trace.io import write_trace
 
@@ -24,7 +25,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="run one application and print its report")
     run.add_argument("app", metavar="APP", help="benchmark name (any from `list --all`)")
-    run.add_argument("--backend", default="reference")
+    run.add_argument(
+        "--backend",
+        default="reference",
+        help="reference, stabilizer, sequence, or netsquid (default: reference)",
+    )
     run.add_argument(
         "--arbitration",
         default="native",
@@ -41,6 +46,11 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         help="seconds per delivered pair on the reference backend; "
         "the simulator backends currently use it as the classical delay",
+    )
+    link.add_argument(
+        "--link-noise",
+        choices=("depolarizing", "dephasing", "bit_flip"),
+        help="shape of a link's error at the given fidelity (default: depolarizing)",
     )
     contract = run.add_argument_group("contract overrides (every entanglement request)")
     contract.add_argument("--min-fidelity", type=float)
@@ -90,6 +100,38 @@ def _build_parser() -> argparse.ArgumentParser:
     cont.add_argument("--link-fidelity", type=float, help="default: 0.99")
     cont.add_argument("--draws", type=int, help="independent arrival draws (default: 32)")
     cont.add_argument("--requests", type=int, help="requests per tenant (default: 100)")
+
+    sc = sub.add_parser(
+        "score",
+        help="evaluate scheduling policies on the five canonical multi-tenant scenarios",
+    )
+    sc.add_argument(
+        "--policy",
+        action="append",
+        metavar="SPEC",
+        help="policy name or 'module.path:Object' (repeatable; defaults to built-in baselines)",
+    )
+    sc.add_argument(
+        "--scenario",
+        action="append",
+        metavar="NAME",
+        help="scenario name (repeatable; known: "
+        + ", ".join(available_scenarios())
+        + "; defaults to all)",
+    )
+    sc.add_argument("--seeds", type=int, help="override each scenario's default seed count")
+    sc.add_argument(
+        "--supply",
+        choices=("reference", "sequence", "netsquid"),
+        default="reference",
+        help="entanglement supply backend (default: reference)",
+    )
+    sc.add_argument(
+        "--no-baselines",
+        action="store_true",
+        help="when --policy is given, skip running built-in baselines alongside it",
+    )
+    sc.add_argument("--json", action="store_true", help="print scores as JSON")
     return parser
 
 
@@ -148,14 +190,60 @@ def _check_corpus(corpus_dir: str) -> int:
 
 
 def _run_topology(args: argparse.Namespace) -> Topology | None:
-    fields = {
+    fields: dict[str, object] = {
         name: getattr(args, name)
         for name in ("link_fidelity", "fidelity_std", "attempt_latency")
         if getattr(args, name) is not None
     }
+    if args.link_noise is not None:
+        fields["noise"] = args.link_noise
     if not fields:
         return None
-    return default_topology(get_app(args.app).roles(), replace(LinkModel(), **fields))
+    return default_topology(get_app(args.app).roles(), replace(LinkModel(), **fields))  # type: ignore[arg-type]
+
+
+def _score(args: argparse.Namespace) -> int:
+    from qnetbench.policies.base import Policy
+    from qnetbench.scenarios import (
+        BASELINE_POLICIES,
+        load_policy,
+        render_scores,
+        score_policies,
+        scores_to_json,
+    )
+
+    try:
+        policies: list[str | Policy] = []
+        seen: set[str] = set()
+        if args.policy:
+            loaded = [load_policy(spec) for spec in args.policy]
+            if not args.no_baselines:
+                for base_name in BASELINE_POLICIES:
+                    policies.append(base_name)
+                    seen.add(base_name)
+            for pol in loaded:
+                if pol.name not in seen:
+                    policies.append(pol)
+                    seen.add(pol.name)
+        else:
+            policies.extend(BASELINE_POLICIES)
+
+        scores = score_policies(
+            policies,
+            scenarios=args.scenario,
+            seeds=args.seeds,
+            supply=args.supply,
+        )
+    except (KeyError, ValueError, TypeError, ModuleNotFoundError, AttributeError) as exc:
+        msg = str(exc).strip('"') if isinstance(exc, KeyError) else str(exc)
+        print(f"error: {msg}", file=sys.stderr)
+        return 2
+    except ApplicationFailure as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    print(scores_to_json(scores) if args.json else render_scores(scores))
+    return 0
 
 
 def _run_contract(args: argparse.Namespace) -> dict[str, object]:
@@ -174,6 +262,7 @@ def main(argv: list[str] | None = None) -> int:
         label = f"catalog ({len(apps)})" if args.all else "core"
         print(f"apps [{label}]: " + ", ".join(apps))
         print("policies:     " + ", ".join(available_policies()))
+        print("scenarios:    " + ", ".join(available_scenarios()))
         return 0
 
     if args.command == "characterize":
@@ -212,6 +301,9 @@ def main(argv: list[str] | None = None) -> int:
         chosen = {name: value for name, value in options.items() if value is not None}
         print(render_replicated(replicated_experiment(**chosen)))
         return 0
+
+    if args.command == "score":
+        return _score(args)
 
     try:
         events = run_once(

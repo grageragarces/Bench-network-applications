@@ -24,6 +24,7 @@ Python 3.10 or newer.
 
 | Extra | Install | Gives you |
 |---|---|---|
+| `stim` | `pip install "qnetbench[stim]"` | the Stim Clifford/stabilizer backend (`--backend stabilizer`) for large-scale DQC & DQEC |
 | `sequence` | `pip install "qnetbench[sequence]"` | the SeQUeNCe backend |
 | `netsquid` | see below | the NetSquid backend |
 | `mqt` | `pip install "qnetbench[mqt]"` | loading Qiskit / MQT Bench circuits as DQC demand |
@@ -61,7 +62,7 @@ point of the [portable API](reference/api.md).
 ## Verify the install
 
 ```bash
-qnetbench list          # 27 core protocols + 3 policies
+qnetbench list          # 27 core protocols + 6 policies + 5 scenarios
 qnetbench run qkd       # a full run and report on the reference backend
 pytest                  # physics, app invariants, trace round-trip, policies, metrics
 ```

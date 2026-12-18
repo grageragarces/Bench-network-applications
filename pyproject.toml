@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qnetbench"
-version = "1.1.2"
+version = "1.2.0"
 description = "A benchmark suite and workload-characterization framework for quantum-network applications."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -38,11 +38,12 @@ dependencies = [
 # environment. Use one virtualenv per simulator. See the README.
 sequence = ["sequence>=1.0"]  # pulls numpy>=2.3.5
 netsquid = ["netsquid>=1.1", "numpy<2"]  # NetSquid ships from https://pypi.netsquid.org
+stim = ["stim>=1.13"]  # optional: Clifford/stabilizer backend for large-scale DQC & DQEC
 mqt = ["mqt.bench>=1.0"]  # optional: load MQT Bench / Qiskit circuits as DQC demand
 viz = ["matplotlib>=3.5"]  # optional: scripts/plot_curves.py (characterization figures)
 docs = [  # optional: build the documentation site (mkdocs build / mkdocs serve)
     "mkdocs>=1.6",
-    "mkdocs-material>=9.5",
+    "pymdown-extensions>=10.0",
     "mkdocstrings[python]>=0.25",
 ]
 dev = [
@@ -74,7 +75,7 @@ warn_unused_ignores = true
 disallow_untyped_defs = true
 # Optional simulator backends are exercised behind extras; don't fail core typing on them.
 [[tool.mypy.overrides]]
-module = ["sequence.*", "netsquid.*"]
+module = ["sequence.*", "netsquid.*", "stim.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -162,3 +162,22 @@ Every event carries a simulated time `t` and a `kind` discriminator; the full ev
 list and the demand-contract layout are in [`docs/specs/README.md`](specs/README.md).
 Published reference traces for all 27 core applications, with a checksummed manifest,
 live in [`traces/`](https://github.com/grageragarces/Bench-network-applications/tree/main/traces) — regenerate them with `qnetbench corpus`.
+
+---
+
+## Score a scheduling policy
+
+Implement a class with `name` and `order(pending, now)` (plus optional `reset()` and
+`on_delivery(request, fidelity, at)` hooks for stateful schedulers), then score it against the
+five canonical multi-tenant scenarios and built-in baselines from the CLI:
+
+```bash
+qnetbench score --policy mypkg.scheduler:MyPolicy
+qnetbench score --policy mypkg.scheduler:MyPolicy --scenario verifiers --seeds 16 --json
+```
+
+You can also vary link error channels on single-application runs via `--link-noise`:
+
+```bash
+qnetbench run distributed_gate --link-fidelity 0.9 --link-noise dephasing
+```

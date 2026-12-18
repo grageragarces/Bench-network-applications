@@ -7,7 +7,7 @@ import pytest
 from qnetbench.harness.runner import run_once
 from qnetbench.metrics import compute_report
 from qnetbench.topology import LinkModel, line2
-from qnetbench.trace.events import EntanglementRequested, QubitSent
+from qnetbench.trace.events import EntanglementRequested, Measurement, QubitSent
 
 PERFECT = line2(link=LinkModel(link_fidelity=1.0, fidelity_std=0.0))
 
@@ -56,3 +56,12 @@ def test_bb84_register_stays_bounded() -> None:
     # The qsend/qrecv rendezvous keeps ~2 qubits alive; a large run must not blow up.
     rep = compute_report(run_once("bb84", seed=0, topology=PERFECT, cfg={"rounds": 512}))
     assert rep.qubits_sent == 512
+
+
+def test_bb84_records_actual_measurement_outcomes() -> None:
+    events = run_once("bb84", seed=0, topology=PERFECT, cfg={"rounds": 64})
+    measurements = [e for e in events if isinstance(e, Measurement)]
+    assert len(measurements) == 64
+    assert all(m.node == "bob" for m in measurements)
+    # Outcomes must reflect actual measurements rather than a hardcoded 0.
+    assert {m.result for m in measurements} == {0, 1}

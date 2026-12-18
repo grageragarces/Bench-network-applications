@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
+import math
 import threading
 from collections.abc import Callable
 
@@ -78,13 +79,19 @@ class Engine:
 
     def schedule(self, proc: Process, delay: float) -> None:
         """Wake `proc` after `delay` simulated seconds."""
+        if not math.isfinite(delay):
+            raise ValueError(f"delay must be finite, got {delay!r}")
         heapq.heappush(self._heap, (self.now + max(delay, 0.0), next(self._seq), proc))
 
     def call_at(self, when: float, fn: Callable[[], None]) -> None:
         """Run `fn` at simulated time `when`, on the scheduler. It must not block."""
+        if not math.isfinite(when):
+            raise ValueError(f"scheduled time must be finite, got {when!r}")
         heapq.heappush(self._heap, (max(when, self.now), next(self._seq), fn))
 
     def call_later(self, delay: float, fn: Callable[[], None]) -> None:
+        if not math.isfinite(delay):
+            raise ValueError(f"delay must be finite, got {delay!r}")
         self.call_at(self.now + max(delay, 0.0), fn)
 
     def has_pending(self) -> bool:

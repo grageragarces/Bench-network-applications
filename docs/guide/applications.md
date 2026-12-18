@@ -9,15 +9,15 @@ The suite follows the SPEC / MQT Bench model: a **curated core** of distinct
 protocols for coverage, and a **generator** for quantity.
 
 ```bash
-qnetbench list          # the 27 core protocols
-qnetbench list --all    # the 68-entry catalog
+qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
+qnetbench list --all    # the 72-entry catalog
 qnetbench run <name>    # any entry from either
 ```
 
 | Layer | Count | What it is |
 |---|---|---|
 | Core protocols | **27** | hand-written protocols spanning every demand class; CI, the reference corpus and the cross-backend equivalence suite all iterate these |
-| Runnable catalog | **68** | the core plus 39 generated distributed-circuit instances and 2 contributed protocols |
+| Runnable catalog | **72** | the core plus 39 generated distributed-circuit instances and 6 contributed protocols |
 | Generatable | unbounded | any circuit family × size × partition, or any Qiskit / MQT Bench circuit |
 
 ## The core
@@ -82,8 +82,12 @@ corpus. Promoting one to the core is a move into `_CORE` and a corpus regenerati
 
 | App | Protocol | Demand signature |
 |---|---|---|
-| `tie_audit` | verified, entanglement-steered audit of sign consistency (the TieAudit task of [arXiv:2606.20344](https://arxiv.org/abs/2606.20344)) | **n pairs consumed jointly** per copy, so the value decays like F^n; strictly one-way classical traffic and no feed-forward; hidden test copies verify an untrusted source |
+| `tie_audit` | verified, entanglement-steered audit of sign consistency (the TieAudit task of [arXiv:2606.20344](https://arxiv.org/abs/2606.20344)) | **n pairs consumed jointly** per copy, so the value decays like $F^n$; strictly one-way classical traffic and no feed-forward; hidden test copies verify an untrusted source |
 | `star_switch_routing` | 5-node star-switch multipartite routing (`hub` + 4 two-qubit leaves via an 8-qubit CSS MDS state) | **multi-qubit bursts per leaf** (2 EPR pairs/leaf, 8 pairs/round), hub-side CSS state teleportation, and dynamic simultaneous two-pair extraction via local Pauli measurements |
+| `distributed_syndrome` | distributed QEC weight-4 boundary stabilizer extraction (`[[4,2,2]]` patch across `alice` and `bob`) | **cycle-locked 2-pair bursts** with hard per-cycle deadlines (`basis="both"`, `"z"`, or `"x"`), strict staleness, and sensitivity to link noise and held-qubit data decoherence |
+| `mdi_qkd` | 3-party measurement-device-independent QKD (`alice` and `bob` transmit BB84 states into untrusted BSM relay `charlie`) | **convergent multi-sender `qsend`** (`scores=False` on untrusted `charlie`), relay classical broadcast, and steep QBER collapse |
+| `quantum_money` | 3-party Wiesner conjugate-coding tokens (`bank` → `holder` → `verifier`) with explicit `hold_time` | **intentional long-lived quantum memory storage** (`host.sleep(hold_time)`) plus two-hop single-qubit transmission (`qsend`), directly probing held-qubit decoherence |
+| `quantum_digital_signatures` | 3-party quantum digital signatures (`signer`, `recipient`, `forwarder`) | **extreme classical-communication coupling** (5.50 msgs/pair, 10.50 B/pair) across multi-phase signature verification and forwarding |
 
 `tie_audit` is a verified protocol whose classical traffic runs one way. Alice holds
 a sign per slot, Bob a matching of the slots, and Bob wants the fraction `f` of
@@ -148,6 +152,28 @@ print(compute_report(events).app_utility)
 Its reference characterization: 5 parties, F½util 0.878 ± 0.028, stale½ 0.296 ± 0.073 ms,
 1.52 messages per pair, Fano factor 0.60 (multi-qubit bursts per leaf), no deadlines.
 
+`distributed_syndrome` models distributed fault tolerance across two QPUs (`alice`, `bob`),
+each holding two data qubits of a `[[4,2,2]]` boundary patch ($Z^{\otimes 4}$ and
+$X^{\otimes 4}$). Each cycle injects known single-qubit Pauli errors, requests a burst of
+2 EPR ancilla pairs (in default `basis="both"`) under a hard cycle deadline, extracts both
+commuting syndromes, and compares against the true syndrome (utility = 1.0 noiselessly;
+analytically $((1 + 2F)/3)^2$ for Werner pairs of fidelity $F$).
+
+`mdi_qkd` implements 3-party measurement-device-independent QKD where `alice` and `bob`
+both send random BB84 qubits (`qsend`) to an untrusted central relay `charlie` (`scores=False`),
+who performs a Bell-state measurement and broadcasts the 2-bit outcome so `alice` and `bob`
+post-select matching bases and compute secure key fraction (collapsing to 0 above 11% QBER).
+
+`quantum_money` models 3-party Wiesner conjugate-coding tokens (`bank` → `holder` →
+`verifier`): `bank` mints $m$-qubit tokens via `qsend`, `holder` stores them in quantum
+memory for a configurable `hold_time` (`host.sleep(hold_time)`), and forwards them to
+`verifier` who checks against `bank`'s secret record. Utility is the token acceptance rate,
+directly probing held-qubit memory decay independent of link queueing.
+
+`quantum_digital_signatures` models 3-party QDS (`signer`, `recipient`, `forwarder`) over
+EPR pairs with multi-phase classical verification and forwarding exchanges, reaching
+5.50 classical messages/pair (10.50 bytes/pair) — the highest classical coupling in the suite.
+
 ## The generated catalog
 
 The 39 generated entries are `DQC` over the built-in circuit families at sizes 4–10:
@@ -159,13 +185,13 @@ dqc_iqp4 … dqc_iqp10          dqc_hea4 … dqc_hea10
 ```
 
 Six families × seven sizes = 42, of which three (`dqc_ghz4`, `dqc_qft4`,
-`dqc_random4`) are also in the core. With the 27 core protocols, `tie_audit`, and
-`star_switch_routing`, that makes 68 catalog entries. Each is runnable by name with
-no extra setup:
+`dqc_random4`) are also in the core. With the 27 core protocols and 6 contributed
+protocols, that makes 72 catalog entries. Each is runnable by name with no extra setup:
 
 ```bash
 qnetbench run dqc_iqp8
 qnetbench run dqc_hea10 --arbitration policy:edf
+qnetbench run dqc_ghz10 --backend stabilizer
 ```
 
 Beyond the catalog the generator is unbounded — see [Circuits](circuits.md) and the
@@ -177,7 +203,7 @@ Beyond the catalog the generator is unbounded — see [Circuits](circuits.md) an
 from qnetbench.apps import available_apps, catalog_apps, get_app, register_app
 
 available_apps()          # the 27 core names
-catalog_apps()            # all 68
+catalog_apps()            # all 72
 app = get_app("bqc")      # the Application instance
 app.name, app.roles()     # ('bqc', ['alice', 'bob'])
 ```

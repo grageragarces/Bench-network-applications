@@ -146,6 +146,12 @@ def simulate(
     coherence_time: float,
 ) -> ContentionResult:
     """Discrete-event contention simulation over one shared link."""
+    if not math.isfinite(capacity) or capacity <= 0.0:
+        raise ValueError(f"capacity must be finite and > 0, got {capacity!r}")
+    if not math.isfinite(link_fidelity) or not (0.0 <= link_fidelity <= 1.0):
+        raise ValueError(f"link_fidelity must be finite in [0, 1], got {link_fidelity!r}")
+    if math.isnan(coherence_time) or coherence_time <= 0.0:
+        raise ValueError(f"coherence_time must be > 0 (or inf), got {coherence_time!r}")
     requests: list[_Req] = []
     for tenant in tenants:
         for arrival in arrival_times(tenant):
@@ -172,6 +178,12 @@ def simulate(
         # Ask the policy to rank the queue; each request's req_id is its index in
         # `pending`, so order[0] is the position of the request to serve this tick.
         order = policy.order([_to_pending(i, r, t) for i, r in enumerate(pending)], now=t)
+        expected = set(range(len(pending)))
+        if len(order) != len(pending) or set(order) != expected:
+            raise ValueError(
+                f"policy {policy.name!r} returned invalid order {list(order)!r}; "
+                f"expected a permutation of {sorted(expected)}"
+            )
         chosen = pending[order[0]]
         # Its delivered fidelity degrades with how long it waited (memory decoheres);
         # the contract is met only if fidelity clears the bar and service beat the deadline.

@@ -30,17 +30,20 @@ dqc_ghz4, dqc_qft4, dqc_random4, entanglement_swap, heralded_teleport,
 leader_election, multihop_qkd, oblivious_transfer, position_verification, qkd,
 secret_sharing, shared_randomness, six_state, teleportation,
 threshold_secret_sharing, verified_bqc
-policies:     edf, fidelity_first, fifo
+policies:     edf, fidelity_aware, fidelity_first, fifo, max_matching, shortest_path
+scenarios:    deadline_heavy, fidelity_heavy, verifiers, gates, switch
 ```
 
 `qnetbench list --all` adds the generated distributed-circuit instances and the
-contributed protocols, for 67 runnable benchmarks. See [Applications](guide/applications.md).
+contributed protocols, for 72 runnable benchmarks. See [Applications](guide/applications.md).
 
 ## 3. Change what you are measuring
 
 ```bash
 qnetbench run bqc --arbitration policy:edf     # schedule under a chosen policy
 qnetbench run dqc_qft8                         # any catalog entry
+qnetbench run distributed_syndrome --link-noise dephasing
+qnetbench run dqc_ghz10 --backend stabilizer   # Clifford backend (qnetbench[stim])
 qnetbench run qkd --backend sequence           # supply entanglement from SeQUeNCe
 qnetbench run qkd --seed 3                     # a different (deterministic) run
 qnetbench run qkd --json                       # machine-readable report
@@ -95,11 +98,14 @@ See [Characterization](guide/characterization.md).
 ## 7. Compare scheduling policies under contention
 
 ```bash
-qnetbench contention
+qnetbench contention                           # queueing model (2 workload mixes)
+qnetbench score --policy edf --seeds 8         # executed multi-tenant scenarios
 ```
 
 Which scheduling policy comes out best depends on the workload, the declared contracts
-and the metric. See [Contention](guide/contention.md).
+and the metric. See [Contention](guide/contention.md),
+[Concurrent & multipartite tenancy](guide/tenancy.md), and
+[Arbitration and routing](guide/policies.md).
 
 ## Next
 

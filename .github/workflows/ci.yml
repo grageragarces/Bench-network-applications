@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, v1.2]
   pull_request:
 
 jobs:
@@ -37,6 +37,39 @@ jobs:
           pip install -e ".[dev]"
       - name: Pytest (reference backend + invariants)
         run: pytest
+
+  test-stabilizer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (core + dev + stim extra)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,stim]"
+      - name: Pytest (Stim stabilizer backend + large-scale Clifford DQC)
+        run: |
+          python -c "import stim"
+          pytest -v tests/test_stabilizer_backend.py
+
+  test-sequence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (core + dev + sequence extra)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,sequence]"
+      - name: Pytest (SeQUeNCe backend + cross-backend invariants)
+        run: |
+          python -c "import sequence"
+          pytest -v tests/test_sequence_backend.py
 
   # The published corpus must reproduce wherever someone tries it, so this regenerates
   # it on each OS. Floats may differ by rounding; any other difference fails the job.
