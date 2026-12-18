@@ -35,6 +35,8 @@ from qnetbench.apps.multihop_qkd import MultihopQKD
 from qnetbench.apps.oblivious_transfer import ObliviousTransfer
 from qnetbench.apps.position_verification import PositionVerification
 from qnetbench.apps.qkd import QKD
+from qnetbench.apps.quantum_digital_signatures import QuantumDigitalSignatures
+from qnetbench.apps.quantum_money import QuantumMoney
 from qnetbench.apps.secret_sharing import SecretSharing
 from qnetbench.apps.shared_randomness import SharedRandomness
 from qnetbench.apps.six_state import SixState
@@ -89,6 +91,8 @@ _CONTRIBUTED: tuple[Application, ...] = (
     StarSwitchRouting(),
     DistributedSyndrome(),
     MDIQKD(),
+    QuantumMoney(),
+    QuantumDigitalSignatures(),
 )
 
 _CIRCUIT_FAMILIES = {
@@ -170,6 +174,8 @@ __all__ = [
     "MultihopQKD",
     "ObliviousTransfer",
     "PositionVerification",
+    "QuantumDigitalSignatures",
+    "QuantumMoney",
     "SecretSharing",
     "SharedRandomness",
     "SixState",
