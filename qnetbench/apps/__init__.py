@@ -30,6 +30,7 @@ from qnetbench.apps.distributed_syndrome import DistributedSyndrome
 from qnetbench.apps.dqc import DQC
 from qnetbench.apps.heralded_teleport import HeraldedTeleport
 from qnetbench.apps.leader_election import LeaderElection
+from qnetbench.apps.mdi_qkd import MDIQKD
 from qnetbench.apps.multihop_qkd import MultihopQKD
 from qnetbench.apps.oblivious_transfer import ObliviousTransfer
 from qnetbench.apps.position_verification import PositionVerification
@@ -87,6 +88,7 @@ _CONTRIBUTED: tuple[Application, ...] = (
     TieAudit(),
     StarSwitchRouting(),
     DistributedSyndrome(),
+    MDIQKD(),
 )
 
 _CIRCUIT_FAMILIES = {
@@ -164,6 +166,7 @@ __all__ = [
     "EntanglementSwap",
     "HeraldedTeleport",
     "LeaderElection",
+    "MDIQKD",
     "MultihopQKD",
     "ObliviousTransfer",
     "PositionVerification",
