@@ -10,35 +10,26 @@ docs_dir: docs
 site_dir: site
 strict: true
 
-theme:
-  name: material
-  icon:
-    repo: fontawesome/brands/github
-  features:
-    - navigation.sections
-    - navigation.tracking
-    - navigation.top
-    - navigation.indexes
-    - toc.follow
-    - content.code.copy
-    - content.tabs.link
-    - search.suggest
-    - search.highlight
-  palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+theme: readthedocs
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 plugins:
   - search
@@ -61,51 +52,28 @@ plugins:
             signature_crossrefs: true
             merge_init_into_class: true
             filters: ["!^_"]
-            heading_level: 2
-
-markdown_extensions:
-  - admonition
-  - attr_list
-  - def_list
-  - md_in_html
-  - tables
-  - footnotes
-  - toc:
-      permalink: true
-  - pymdownx.details
-  - pymdownx.superfences
-  - pymdownx.inlinehilite
-  - pymdownx.highlight:
-      anchor_linenums: true
-  - pymdownx.tabbed:
-      alternate_style: true
-  - pymdownx.snippets:
-      base_path: ["."]
-      check_paths: true
+            heading_level: 3
 
 nav:
   - Home: index.md
-  - Getting started:
-      - Install: install.md
-      - Quickstart: quickstart.md
-      - Usage overview: usage.md
-  - Utilities:
-      - Command line: guide/cli.md
-      - Running benchmarks: guide/running.md
-      - Applications: guide/applications.md
-      - Backends: guide/backends.md
-      - Topologies and links: guide/topologies.md
-      - Arbitration and policies: guide/policies.md
-      - Metrics and reports: guide/metrics.md
-      - Traces: guide/traces.md
-      - Characterization: guide/characterization.md
-      - Contention: guide/contention.md
-      - Circuits: guide/circuits.md
-  - Tutorials:
-      - Load any distributed circuit: tutorials/distributed-circuits.md
-      - Extending the suite: adopting.md
-  - Specification:
-      - Trace and metric spec: specs/README.md
+  - Install: install.md
+  - Quickstart: quickstart.md
+  - Usage overview: usage.md
+  - Command line: guide/cli.md
+  - Running benchmarks: guide/running.md
+  - Applications: guide/applications.md
+  - Backends: guide/backends.md
+  - Topologies and links: guide/topologies.md
+  - Arbitration and routing: guide/policies.md
+  - Contention (queue model): guide/contention.md
+  - Concurrent & multipartite tenancy: guide/tenancy.md
+  - Metrics and reports: guide/metrics.md
+  - Traces: guide/traces.md
+  - Characterization: guide/characterization.md
+  - Circuits: guide/circuits.md
+  - Tutorial — Load any distributed circuit: tutorials/distributed-circuits.md
+  - Extending the suite: adopting.md
+  - Trace and metric spec: specs/README.md
   - API reference:
       - Overview: reference/index.md
       - qnetbench.api: reference/api.md
@@ -115,6 +83,7 @@ nav:
       - qnetbench.backends: reference/backends.md
       - qnetbench.topology: reference/topology.md
       - qnetbench.policies: reference/policies.md
+      - qnetbench.scenarios: reference/scenarios.md
       - qnetbench.metrics: reference/metrics.md
       - qnetbench.trace: reference/trace.md
       - qnetbench.characterize: reference/characterize.md

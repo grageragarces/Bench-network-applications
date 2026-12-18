@@ -37,36 +37,36 @@ asked for without re-running anything.
 
 ## Reading a trace
 
-=== "With qnetbench"
+### With qnetbench
 
-    ```python
-    from qnetbench.trace import read_trace
-    from qnetbench.trace.events import EntanglementDelivered
+```python
+from qnetbench.trace import read_trace
+from qnetbench.trace.events import EntanglementDelivered
 
-    delivered = [e for e in read_trace("qkd.jsonl")
-                 if isinstance(e, EntanglementDelivered)]
-    print(len(delivered), sum(e.actual_fidelity for e in delivered) / len(delivered))
-    ```
+delivered = [e for e in read_trace("qkd.jsonl")
+             if isinstance(e, EntanglementDelivered)]
+print(len(delivered), sum(e.actual_fidelity for e in delivered) / len(delivered))
+```
 
-    `read_trace` streams and validates against the pydantic models, so a malformed
-    line fails loudly instead of quietly producing wrong numbers.
+`read_trace` streams and validates against the pydantic models, so a malformed
+line fails loudly instead of quietly producing wrong numbers.
 
-=== "With nothing"
+### With nothing (plain JSON)
 
-    ```python
-    import json
+```python
+import json
 
-    pairs = fidelity_sum = 0.0
-    for line in open("qkd.jsonl"):
-        e = json.loads(line)
-        if e["kind"] == "ent_delivered":
-            pairs += 1
-            fidelity_sum += e["actual_fidelity"]
-    print("delivered:", pairs, "mean fidelity:", fidelity_sum / pairs)
-    ```
+pairs = fidelity_sum = 0.0
+for line in open("qkd.jsonl"):
+    e = json.loads(line)
+    if e["kind"] == "ent_delivered":
+        pairs += 1
+        fidelity_sum += e["actual_fidelity"]
+print("delivered:", pairs, "mean fidelity:", fidelity_sum / pairs)
+```
 
-    This is the point of the format. A scheduler paper in another language reads
-    the workload line by line and never installs the suite.
+This is the point of the format. A scheduler paper in another language reads
+the workload line by line and never installs the suite.
 
 ## Writing a trace
 

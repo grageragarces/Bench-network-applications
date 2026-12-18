@@ -10,8 +10,9 @@
 A benchmark suite and workload-characterization framework for **quantum-network
 applications** for the quantum internet.
 
-**27 core protocols + a 68-entry catalog** (unbounded via a circuit generator), on
-**3 backends** (reference, SeQUeNCe, NetSquid).
+**27 core protocols + a 72-entry catalog** (unbounded via a circuit generator), on
+**4 backends** (`reference`, optional Stim `stabilizer`, `sequence`, `netsquid`), with
+**multi-hop & multipartite concurrent tenancy** and **6 built-in scheduling/routing policies**.
 
 📖 **New here? Read the docs: [grageragarces.github.io/Bench-network-applications](https://grageragarces.github.io/Bench-network-applications/)**
 — install, a page per utility, a tutorial on loading any distributed circuit, and
@@ -34,16 +35,18 @@ simulator. You choose the backend and the relevant simulator is imported
 lazily behind:
 
 ```bash
-qnetbench run qkd --backend reference   # pure-Python, no simulator needed
-qnetbench run qkd --backend sequence    # entanglement supplied by SeQUeNCe
-qnetbench run qkd --backend netsquid    # entanglement supplied by NetSquid
+qnetbench run qkd --backend reference         # pure-Python, no simulator needed
+qnetbench run dqc_ghz10 --backend stabilizer  # Stim Clifford backend (qnetbench[stim])
+qnetbench run qkd --backend sequence          # entanglement supplied by SeQUeNCe
+qnetbench run qkd --backend netsquid          # entanglement supplied by NetSquid
 ```
 
 Install the extra for the simulator you want:
 
 | Backend | Install | Notes |
 |---|---|---|
-| `reference` | `pip install qnetbench` | Always available. |
+| `reference` | `pip install qnetbench` | Always available. Pure-NumPy statevector. |
+| `stabilizer` | `pip install "qnetbench[stim]"` | Stim Clifford tableau; scales Clifford DQC/DQEC to 64–512+ qubits. |
 | `sequence` | `pip install "qnetbench[sequence]"` | Pulls SeQUeNCe from PyPI. Requires **numpy ≥ 2.3.5**. |
 | `netsquid` | register at [netsquid.org](https://netsquid.org), then<br>`pip install --extra-index-url https://pypi.netsquid.org "qnetbench[netsquid]"` | NetSquid ships from its own index (free registration). Requires **numpy < 2**. |
 
@@ -59,10 +62,13 @@ netsquid` directly; qnetbench just spares you from writing to their APIs.
 ## Use it
 
 ```bash
-qnetbench list                              # available apps and policies
+qnetbench list                              # available apps, policies, and scenarios
 qnetbench run qkd                           # run and print the standard report
+qnetbench run distributed_syndrome --link-noise dephasing
+qnetbench run dqc_ghz10 --backend stabilizer  # Clifford backend (qnetbench[stim])
 qnetbench run qkd --backend sequence        # supply entanglement from SeQUeNCe
 qnetbench run bqc --arbitration policy:edf  # apply a scheduling policy
+qnetbench score --policy edf --seeds 8      # score policies on canonical scenarios
 qnetbench run distributed_gate --out run.jsonl   # also write the JSONL trace
 qnetbench run qkd --json                    # machine-readable report
 ```

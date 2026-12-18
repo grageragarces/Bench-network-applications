@@ -275,57 +275,58 @@ A loaded circuit is an ordinary benchmark. Everything in the suite applies to it
 name = load_benchmark(qc, "myalgo6")
 ```
 
-=== "Report"
+### Report
 
-    ```python
-    from qnetbench.harness import run_once
-    from qnetbench.metrics import compute_report, render
+```python
+from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report, render
 
-    print(render(compute_report(run_once(name, seed=0))))
-    ```
+print(render(compute_report(run_once(name, seed=0))))
+```
 
-=== "Trace"
+### Trace
 
-    ```python
-    from qnetbench.trace import write_trace
-    write_trace("myalgo6.jsonl", run_once(name, seed=0))
-    ```
+```python
+from qnetbench.trace import write_trace
+write_trace("myalgo6.jsonl", run_once(name, seed=0))
+```
 
-    The `ent_requested` events, in order, are the circuit's Entanglement Demand
-    Schedule — including each gate's derived deadline in its `demand`.
+The `ent_requested` events, in order, are the circuit's Entanglement Demand
+Schedule — including each gate's derived deadline in its `demand`.
 
-=== "Characterize"
+### Characterize
 
-    ```python
-    from qnetbench.characterize import characterize_app, render_table
+```python
+from qnetbench.characterize import characterize_app, render_table
 
-    signature, curves = characterize_app(name, seeds=range(8))
-    print(render_table([signature]))
-    ```
+signature, curves = characterize_app(name, seeds=range(8))
+print(render_table([signature]))
+```
 
-    Your circuit now has a measured demand signature on the same axes as every
-    other application in the suite — burstiness, classical coupling,
-    deadline-criticality, fidelity threshold, staleness half-life.
+Your circuit now has a measured demand signature on the same axes as every
+other application in the suite — burstiness, classical coupling,
+deadline-criticality, fidelity threshold, staleness half-life.
 
-=== "Policies and backends"
+### Policies and backends
 
-    ```python
-    for arb in ("native", "policy:fifo", "policy:edf", "policy:fidelity_first"):
-        r = compute_report(run_once(name, seed=0, arbitration=arb))
-        print(arb, round(r.app_utility, 3), r.violations)
+```python
+for arb in ("native", "policy:fifo", "policy:edf", "policy:fidelity_first"):
+    r = compute_report(run_once(name, seed=0, arbitration=arb))
+    print(arb, round(r.app_utility, 3), r.violations)
 
-    compute_report(run_once(name, seed=0, backend="sequence"))   # needs the extra
-    ```
+compute_report(run_once(name, seed=0, backend="stabilizer")) # Clifford circuits (qnetbench[stim])
+compute_report(run_once(name, seed=0, backend="sequence"))   # needs qnetbench[sequence]
+```
 
-=== "Physics"
+### Physics
 
-    ```python
-    from qnetbench.topology import LinkModel, line2
+```python
+from qnetbench.topology import LinkModel, line2
 
-    for f in (1.0, 0.95, 0.9, 0.8):
-        topo = line2("alice", "bob", link=LinkModel(link_fidelity=f, fidelity_std=0.0))
-        print(f, round(compute_report(run_once(name, topology=topo)).app_utility, 3))
-    ```
+for f in (1.0, 0.95, 0.9, 0.8):
+    topo = line2("alice", "bob", link=LinkModel(link_fidelity=f, fidelity_std=0.0))
+    print(f, round(compute_report(run_once(name, topology=topo)).app_utility, 3))
+```
 
 ---
 

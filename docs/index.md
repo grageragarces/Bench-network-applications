@@ -6,7 +6,7 @@ applications** — the SPEC/TPC/YCSB equivalent for the quantum internet.
 Every scheduler, router and API paper in this field is evaluated on a workload its
 own authors built, almost always QKD plus one bespoke toy, so no two results are
 comparable. qnetbench fixes the substrate rather than the schedulers: a curated set
-of protocols written once against a portable API, run unchanged on three simulator
+of protocols written once against a portable API, run unchanged across simulator
 backends, emitting a versioned trace that any third-party tool can consume.
 
 ```bash
@@ -19,14 +19,12 @@ qnetbench run qkd
 | Layer | What you get |
 |---|---|
 | **27 core protocols** | QKD variants, BQC, distributed gates, distillation, GHZ multipartite protocols, repeater chains, DQC — one per distinct demand class |
-| **67-entry catalog** | the core plus generated distributed-circuit instances and contributed protocols; unbounded via the circuit generator |
-| **3 backends** | `reference` (pure Python, always available), `sequence` (SeQUeNCe), `netsquid` (NetSquid) |
-| **3 baseline policies** | `fifo`, `fidelity_first` and `edf`, compared under contention by `qnetbench contention` |
+| **72-entry catalog** | the 27 core + 39 generated distributed-circuit instances + 6 contributed protocols (`tie_audit`, `star_switch_routing`, `distributed_syndrome`, `mdi_qkd`, `quantum_money`, `quantum_digital_signatures`); unbounded via the circuit generator |
+| **4 backends** | `reference` (pure Python, always available), `stabilizer` (optional Stim Clifford backend for 64–512+ qubit DQC & DQEC), `sequence` (SeQUeNCe), `netsquid` (NetSquid) |
+| **6 built-in policies** | `fifo`, `fidelity_first`, `edf` (single-link & star-switch) plus `shortest_path`, `fidelity_aware`, and `max_matching` (multi-hop routing), evaluated on 5 canonical scenarios via `qnetbench score` |
+| **Multi-hop & multipartite tenancy** | `chain`, `ring`, `grid`, `dumbbell`, and custom `graph` topologies with `NetworkServer` swapping and `{role: node}` placement for 2-, 3-, 4-, and 5-party concurrent tenants |
 | **Characterization** | a measured demand signature per application: burstiness, classical coupling, deadline-criticality, fidelity and staleness curves |
 | **A versioned trace** | JSONL with a JSON Schema, plus a checksummed reference corpus |
-
-That is `67 × 3 = 201` predefined application and backend combinations before the
-circuit generator, which is unbounded.
 
 ## Why contracts matter
 
@@ -52,23 +50,19 @@ edf                           0.045              0.127
 
 EDF leads the deadline-heavy mix on aggregate satisfaction by serving its deadline
 tenants first, and it comes last there on the worst-served application. See
-[Contention](guide/contention.md).
+[Contention](guide/contention.md), [Concurrent & multipartite tenancy](guide/tenancy.md),
+and `qnetbench score` in [Arbitration and routing](guide/policies.md).
 
 ## Where to go next
 
-<div class="grid cards" markdown>
-
 - **New here** — [Install](install.md), then the [Quickstart](quickstart.md).
-- **Running experiments** — the [command line](guide/cli.md) and
-  [`run_once`](guide/running.md).
-- **Understanding the output** — [metrics](guide/metrics.md) and
-  [traces](guide/traces.md).
+- **Running experiments** — the [command line](guide/cli.md) and [`run_once`](guide/running.md).
+- **Multi-hop & multi-tenant networks** — [Topologies and links](guide/topologies.md),
+  [Arbitration and routing](guide/policies.md), and [Concurrent & multipartite tenancy](guide/tenancy.md).
+- **Understanding the output** — [metrics](guide/metrics.md) and [traces](guide/traces.md).
 - **Your own circuits** — [Load any distributed circuit](tutorials/distributed-circuits.md).
 - **Extending the suite** — [add an application or a backend](adopting.md).
-- **Every symbol** — the [API reference](reference/index.md), generated from the
-  source docstrings.
-
-</div>
+- **Every symbol** — the [API reference](reference/index.md), generated from the source docstrings.
 
 ## Design commitments
 

@@ -17,6 +17,7 @@ Simulator backends are optional extras — and, because SeQUeNCe pins `numpy ≥
 and NetSquid pins `numpy < 2`, **use one virtualenv per simulator**:
 
 ```bash
+pip install "qnetbench[stim]"                                       # Stim Clifford/stabilizer backend
 pip install "qnetbench[sequence]"                                   # SeQUeNCe
 pip install --extra-index-url https://pypi.netsquid.org "qnetbench[netsquid]"  # NetSquid (register first)
 pip install "qnetbench[mqt]"     # optional: load MQT Bench / Qiskit circuits as DQC demand
@@ -28,18 +29,19 @@ pip install "qnetbench[viz]"     # optional: scripts/plot_curves.py
 | Layer | Count | What it is |
 |---|---|---|
 | Distinct protocols (**core**) | **27** | hand-written protocols spanning every demand class (`qnetbench list`) |
-| Predefined runnable **catalog** | **67** | the 27 core + 39 generated DQC instances + 1 contributed protocol (`tie_audit`) — `qnetbench list --all` |
+| Predefined runnable **catalog** | **72** | the 27 core + 39 generated DQC instances + 6 contributed protocols — `qnetbench list --all` |
 | DQC instances in the catalog | 42 | 6 circuit families (GHZ, QFT, random, graph, IQP, HEA) × 7 sizes (4–10); 3 overlap the core |
 | **Generatable (unbounded)** | ∞ | any circuit family × any size × any partition, or any MQT Bench / Qiskit circuit |
 
-Each benchmark also runs on **3 backends**, so the predefined matrix is
-**67 × 3 = 201** runs before the unbounded circuit generator. The three policies
-(`fifo`, `fidelity_first`, `edf`) do not multiply this: a single application has nothing
-to arbitrate, so they are compared under contention by `qnetbench contention`.
+Each benchmark runs on **3 general backends** (`reference`, `sequence`, `netsquid`), and all
+Clifford benchmarks also run on the **`stabilizer`** backend (scaling to 64–512+ qubits).
+Six built-in policies (`fifo`, `fidelity_first`, `edf`, `shortest_path`, `fidelity_aware`,
+`max_matching`) are compared under contention by `qnetbench contention`, `qnetbench score`,
+and `run_tenants`.
 
 ```bash
-qnetbench list          # the 27 core protocols + the 3 policies
-qnetbench list --all    # the full 67-entry catalog
+qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
+qnetbench list --all    # the full 72-entry catalog
 ```
 
 ## Run one benchmark
@@ -117,6 +119,11 @@ run_once("qkd", topology=line2("alice", "bob", link=dephased))
 # A 4-node star for a multipartite app:
 run_once("conference_key", topology=star("hub", ["leaf1", "leaf2", "leaf3"], link=link))
 ```
+
+For multi-hop and multi-tenant networks, `chain`, `ring`, `grid`, `dumbbell`, and
+heterogeneous `graph` topologies pair with `run_tenants(..., topology=..., placement=...)` —
+including `{role: node}` placements for 3-, 4-, and 5-party tenants. See
+[Topologies and links](guide/topologies.md) and [Concurrent & multipartite tenancy](guide/tenancy.md).
 
 A `Topology` is just named nodes plus a per-edge `LinkModel`, so arbitrary graphs are
 possible by constructing one directly (Phase-0 backends model direct links and
