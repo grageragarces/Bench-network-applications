@@ -25,7 +25,11 @@ def _build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="run one application and print its report")
     run.add_argument("app", metavar="APP", help="benchmark name (any from `list --all`)")
-    run.add_argument("--backend", default="reference")
+    run.add_argument(
+        "--backend",
+        default="reference",
+        help="reference, stabilizer, sequence, or netsquid (default: reference)",
+    )
     run.add_argument(
         "--arbitration",
         default="native",
