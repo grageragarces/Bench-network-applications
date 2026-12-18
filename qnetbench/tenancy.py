@@ -28,7 +28,9 @@ The other two are structural, and changing them means changing code:
        event, which is a contract change.
     6. Two-role applications on one link (`_check_scope`), or, with `placement`, on two
        leaves of a star whose hub swaps their pairs (`qnetbench.backends.reference.switch`).
-       Multipartite tenants need a decision about how their edges map onto physical links.
+       When `topology` is passed (`qnetbench.backends.reference.network`), tenants of any
+       role count may share the network by mapping each tenant's roles onto physical nodes
+       (`{role: node}` in `placement`; 2-role tenants may also pass `(u, v)`).
 
 Tenants do not compete for memory qubits or node time, only for the link.
 """
@@ -58,7 +60,7 @@ from qnetbench.backends.reference.link import (
     ServiceUnit,
     StoredPair,
 )
-from qnetbench.backends.reference.network import NetworkServer
+from qnetbench.backends.reference.network import NetworkServer, TenantPlacement
 from qnetbench.backends.reference.qstate import MemoryNoise
 from qnetbench.backends.reference.switch import SwitchServer
 from qnetbench.characterize.provenance import write_atomic
@@ -137,7 +139,7 @@ class TenantsRun:
     link: LinkModel
     supply: str
     coherence_time: float
-    placement: Mapping[str, tuple[str, str]] | None = None  # endpoints on a star or topology
+    placement: Mapping[str, tuple[str, str] | dict[str, str]] | None = None
     topology: str | None = None
 
     def manifest(self) -> dict[str, object]:
@@ -145,7 +147,10 @@ class TenantsRun:
         if self.topology is not None:
             extra["topology"] = self.topology
         if self.placement is not None:
-            extra["placement"] = {name: list(ends) for name, ends in self.placement.items()}
+            extra["placement"] = {
+                name: list(ends) if isinstance(ends, tuple) else dict(ends)
+                for name, ends in self.placement.items()
+            }
         return {
             **extra,
             "arbitration": self.arbitration,
@@ -166,7 +171,9 @@ class TenantsRun:
         write_atomic(out_dir / "manifest.json", json.dumps(self.manifest(), indent=2) + "\n")
 
 
-def _check_scope(tenants: Sequence[TenantSpec]) -> dict[str, Application]:
+def _check_scope(
+    tenants: Sequence[TenantSpec], *, allow_multipartite: bool = False
+) -> dict[str, Application]:
     names = [t.name for t in tenants]
     if not names:
         raise ValueError("need at least one tenant")
@@ -175,10 +182,11 @@ def _check_scope(tenants: Sequence[TenantSpec]) -> dict[str, Application]:
     apps: dict[str, Application] = {}
     for tenant in tenants:
         app = get_app(tenant.app)
-        if len(app.roles()) != 2:
+        if not allow_multipartite and len(app.roles()) != 2:
             raise NotImplementedError(
-                f"{tenant.app!r} has {len(app.roles())} roles. Concurrent execution covers "
-                "two-role applications on one link (decision 6 in qnetbench.tenancy)."
+                f"{tenant.app!r} has {len(app.roles())} roles. Single-link and star-switch "
+                "runs cover two-role applications (decision 6 in qnetbench.tenancy); pass "
+                "`topology=...` with a role-to-node `placement` dict for multipartite tenants."
             )
         apps[tenant.name] = app
     return apps
@@ -271,8 +279,9 @@ def _switch(
 def _network(
     engine: Engine,
     tenants: Sequence[TenantSpec],
+    apps: Mapping[str, Application],
     topology: Topology,
-    placement: Mapping[str, tuple[str, str]],
+    placement: Mapping[str, TenantPlacement],
     *,
     policy: Policy | None,
     model: ExecutionModel,
@@ -288,6 +297,20 @@ def _network(
     missing = [t.name for t in tenants if t.name not in placement]
     if missing:
         raise ValueError(f"tenants with no placement on {topology.name!r}: {missing}")
+    for t in tenants:
+        roles = apps[t.name].roles()
+        entry = placement[t.name]
+        if isinstance(entry, tuple):
+            if len(roles) != 2:
+                raise ValueError(
+                    f"tenant {t.name!r} ({t.app!r}) has {len(roles)} roles ({roles}); "
+                    "pass a {role: node} mapping in `placement` instead of a 2-tuple"
+                )
+        elif set(entry.keys()) != set(roles):
+            raise ValueError(
+                f"tenant {t.name!r} ({t.app!r}) placement keys {sorted(entry)} "
+                f"must match its roles {sorted(roles)}"
+            )
     if model.service != "on_demand" or model.service_unit != "pair":
         raise NotImplementedError(
             'a multi-hop topology supports service="on_demand" with service_unit="pair" only, '
@@ -333,7 +356,7 @@ def run_tenants(
     supply: str = "reference",
     supply_window: float = 1.0,
     supply_options: Mapping[str, Any] | None = None,
-    placement: Mapping[str, tuple[str, str]] | None = None,
+    placement: Mapping[str, TenantPlacement] | None = None,
     topology: Topology | None = None,
 ) -> TenantsRun:
     """Run `tenants` together, sharing one link, and return a trace for each.
@@ -350,15 +373,21 @@ def run_tenants(
     run that needs more stops with an error saying so. `supply_options` go to that backend, such
     as `{"timing": "exponential"}` on NetSquid or `{"memo_size": 50}` on SeQUeNCe.
 
-    `placement` runs the tenants on a star instead of one link: it names the two leaves each
-    tenant's roles sit on, and every leaf has its own link to a hub, described by `link`, whose
-    switch swaps a pair from each leg into the tenant's end-to-end pair. Only on-demand service is
-    supported there, and with "held_qubits" aging the pair that reaches the hub first decays while
-    it waits for the other.
+    `placement` without `topology` runs two-role tenants on a star instead of one link: it
+    names the two leaves each tenant's roles sit on, and every leaf has its own link to a hub,
+    described by `link`, whose switch swaps a pair from each leg into the tenant's end-to-end
+    pair. Only on-demand service is supported there, and with "held_qubits" aging the pair that
+    reaches the hub first decays while it waits for the other.
+
+    `topology` with `placement` runs tenants on an arbitrary multi-hop `Topology` via
+    `NetworkServer`. Two-role tenants may be placed as `(u, v)` or `{role: node}`; tenants with
+    more than two roles must be placed as `{role: node}` covering every role of the application.
+    Each entanglement request routes between the physical nodes assigned to its `(src, dst)`
+    roles.
     """
     model = model or ExecutionModel()
     link = link or LinkModel()
-    apps = _check_scope(tenants)
+    apps = _check_scope(tenants, allow_multipartite=topology is not None)
     label, policy = _parse_arbitration(arbitration)
     _reset(policy)
 
@@ -370,6 +399,7 @@ def run_tenants(
         server = _network(
             engine,
             tenants,
+            apps,
             topology,
             placement,
             policy=typing.cast("Policy | None", policy),
@@ -397,10 +427,18 @@ def run_tenants(
             stored_pair=model.stored_pair,
         )
     else:
+        star_placement: dict[str, tuple[str, str]] = {}
+        for tname, entry in placement.items():
+            if not isinstance(entry, tuple):
+                raise ValueError(
+                    f"star-switch placement for {tname!r} expects a (leaf_a, leaf_b) 2-tuple; "
+                    "pass `topology=...` for role-dict placements"
+                )
+            star_placement[tname] = entry
         server = _switch(
             engine,
             tenants,
-            placement,
+            star_placement,
             policy=typing.cast("Policy | None", policy),
             model=model,
             link=link,
@@ -440,6 +478,13 @@ def run_tenants(
     server.start()
     engine.run()
 
+    saved_placement: dict[str, tuple[str, str] | dict[str, str]] | None = None
+    if placement is not None:
+        saved_placement = {
+            name: entry if isinstance(entry, tuple) else dict(entry)
+            for name, entry in placement.items()
+        }
+
     return TenantsRun(
         traces={name: backend.collect() for name, backend in backends.items()},
         tenants=tuple(tenants),
@@ -449,7 +494,7 @@ def run_tenants(
         link=link,
         supply=supply,
         coherence_time=coherence_time,
-        placement=None if placement is None else dict(placement),
+        placement=saved_placement,
         topology=None if topology is None else topology.name,
     )
 
