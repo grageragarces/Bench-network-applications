@@ -27,7 +27,7 @@ import itertools
 import math
 from collections.abc import Mapping, Sequence
 
-from qnetbench.api.types import NodeId
+from qnetbench.api.types import NodeId, Role
 from qnetbench.backends.reference.backend import _age_fidelity
 from qnetbench.backends.reference.engine import Engine
 from qnetbench.backends.reference.link import (
@@ -41,6 +41,8 @@ from qnetbench.policies.base import Path, PendingRequest, Policy
 from qnetbench.policies.routing import path_edges
 from qnetbench.topology import Edge, Topology
 
+TenantPlacement = tuple[NodeId, NodeId] | Mapping[Role, NodeId]
+
 
 class NetworkServer:
     """Multi-hop entanglement-swapping server over an arbitrary `Topology`."""
@@ -50,24 +52,51 @@ class NetworkServer:
         engine: Engine,
         topology: Topology,
         edge_supplies: Mapping[Edge, Supply],
-        placement: Mapping[str, tuple[NodeId, NodeId]],
+        placement: Mapping[str, TenantPlacement],
         *,
         policy: Policy | None = None,
         missed_deadline: MissedDeadline = "serve_late",
         announce_delay: float = 0.0,
         hub_coherence: float = math.inf,
     ) -> None:
-        for tenant, (u, v) in placement.items():
-            if u == v:
-                raise ValueError(f"tenant {tenant!r} needs two different nodes, got {u!r} twice")
-            for node in (u, v):
-                if node not in topology.nodes:
+        normalized: dict[str, tuple[NodeId, NodeId] | dict[Role, NodeId]] = {}
+        for tenant, entry in placement.items():
+            if isinstance(entry, tuple):
+                u, v = entry
+                if u == v:
                     raise ValueError(
-                        f"tenant {tenant!r} is placed on {node!r}, "
-                        f"which is not in {topology.name!r}"
+                        f"tenant {tenant!r} needs two different nodes, got {u!r} twice"
                     )
-            # Fail fast if endpoints are disconnected in the static topology.
-            topology.shortest_path(u, v)
+                for node in (u, v):
+                    if node not in topology.nodes:
+                        raise ValueError(
+                            f"tenant {tenant!r} is placed on {node!r}, "
+                            f"which is not in {topology.name!r}"
+                        )
+                # Fail fast if endpoints are disconnected in the static topology.
+                topology.shortest_path(u, v)
+                normalized[tenant] = (u, v)
+            else:
+                role_map = dict(entry)
+                if len(role_map) < 2:
+                    raise ValueError(
+                        f"tenant {tenant!r} placement needs at least 2 roles, got {role_map!r}"
+                    )
+                nodes = list(role_map.values())
+                if len(set(nodes)) != len(nodes):
+                    raise ValueError(
+                        f"tenant {tenant!r} roles must map to distinct nodes, got {role_map!r}"
+                    )
+                for node in nodes:
+                    if node not in topology.nodes:
+                        raise ValueError(
+                            f"tenant {tenant!r} is placed on {node!r}, "
+                            f"which is not in {topology.name!r}"
+                        )
+                anchor = nodes[0]
+                for other in nodes[1:]:
+                    topology.shortest_path(anchor, other)
+                normalized[tenant] = role_map
         for edge in topology.links:
             if edge not in edge_supplies:
                 raise ValueError(f"missing supply for edge {sorted(edge)} in {topology.name!r}")
@@ -75,7 +104,7 @@ class NetworkServer:
         self._engine = engine
         self._topology = topology
         self._supplies = dict(edge_supplies)
-        self._placement = dict(placement)
+        self._placement = normalized
         self._policy = policy
         self._missed_deadline = missed_deadline
         self._announce_delay = announce_delay
@@ -98,8 +127,19 @@ class NetworkServer:
     def start(self) -> None:
         """Nothing to start: elementary links generate on demand."""
 
+    def _endpoints(self, request: LinkRequest) -> tuple[NodeId, NodeId]:
+        entry = self._placement[request.tenant]
+        if isinstance(entry, tuple):
+            return entry
+        try:
+            return (entry[request.src], entry[request.dst])
+        except KeyError as exc:
+            raise KeyError(
+                f"role {exc.args[0]!r} of tenant {request.tenant!r} is missing from placement"
+            ) from None
+
     def _pending(self, request: LinkRequest) -> PendingRequest:
-        u, v = self._placement[request.tenant]
+        u, v = self._endpoints(request)
         return PendingRequest(
             req_id=request.link_id,
             src=u,
@@ -118,7 +158,7 @@ class NetworkServer:
 
     def _validate_path(self, request: LinkRequest, path: Path) -> tuple[NodeId, ...]:
         nodes = tuple(path)
-        u, v = self._placement[request.tenant]
+        u, v = self._endpoints(request)
         if len(nodes) < 2 or nodes[0] != u or nodes[-1] != v:
             raise ValueError(
                 f"invalid path {nodes!r} for tenant {request.tenant!r} ({u!r} -> {v!r})"
