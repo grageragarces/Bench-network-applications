@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/reference/scenarios/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>qnetbench.scenarios - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "qnetbench.scenarios";
+        var mkdocs_page_input_path = "reference/scenarios.md";
+        var mkdocs_page_url = "/Bench-network-applications/reference/scenarios/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/tenancy/">Concurrent & multipartite tenancy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/circuits/">Circuits</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../tutorials/distributed-circuits/">Tutorial — Load any distributed circuit</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">qnetbench.scenarios</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#qnetbench.scenarios"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;scenarios</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.RATE"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;RATE</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.LINK_FIDELITY"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;LINK_FIDELITY</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.CLASSICAL_LATENCY"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CLASSICAL_LATENCY</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.CLOSED_LOOP_SEEDS"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;CLOSED_LOOP_SEEDS</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.BASELINE_POLICIES"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;BASELINE_POLICIES</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.SCENARIOS"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;SCENARIOS</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.Scenario"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;Scenario</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.name"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;name</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.focus"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;focus</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.seeds"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;seeds</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.build"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;build</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.coherence"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;coherence</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.Scenario.closed_loop"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;closed_loop</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ScenarioScore</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.scenario"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;scenario</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.focus"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;focus</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.policy"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;policy</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.satisfaction"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;satisfaction</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.worst_tenant"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;worst_tenant</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.utility"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;utility</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.finish"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;finish</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.seeds"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;seeds</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.scenarios.ScenarioScore.as_dict"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;as_dict</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.available_scenarios"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;available_scenarios</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.get_scenario"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;get_scenario</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.load_policy"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;load_policy</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.score_policy"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;score_policy</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.score_policies"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;score_policies</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.render_scores"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;render_scores</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.scenarios.scores_to_json"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;scores_to_json</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../tenancy/">qnetbench.tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">API reference</li>
+      <li class="breadcrumb-item active">qnetbench.scenarios</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/reference/scenarios.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="qnetbenchscenarios"><code>qnetbench.scenarios</code><a class="headerlink" href="#qnetbenchscenarios" title="Permanent link">&para;</a></h1>
+<p>Canonical multi-tenant scheduling scenarios and policy scoring (<code>qnetbench score</code>).</p>
+<p>Narrative guide: <a href="../../guide/policies/">Arbitration and routing</a> and
+<a href="../../guide/tenancy/">Concurrent &amp; multipartite tenancy</a>.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="qnetbench.scenarios" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <span class="doc doc-object-name doc-module-name">qnetbench.scenarios</span>
+
+
+<a href="#qnetbench.scenarios" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Canonical multi-tenant scheduling scenarios and policy scoring.</p>
+<p>Packages the five reference scheduling scenarios so any <code>Policy</code> (built-in or loaded
+from <code>module.path:Object</code>) can be evaluated against the built-in baselines from
+Python or via <code>qnetbench score</code>:</p>
+<pre><code>deadline_heavy   four distributed_gate tenants and one qkd tenant, paced (32 seeds)
+fidelity_heavy   two bqc, two chsh and one qkd tenant, paced (32 seeds)
+verifiers        two position_verification tenants beside three qkd tenants (64 seeds)
+gates            two distributed_gate (|+/-&gt;) tenants beside three qkd tenants, T2=50ms
+switch           two verifiers, two qkd tenants and |+/-&gt; gates on a four-leaf star
+</code></pre>
+<p>All five run on the default execution model at 160 pairs/s with link fidelity 0.99
+and 1 ms classical delay, matching <code>scripts/paper/reference_scores.py</code>.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.RATE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">RATE</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.RATE" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">RATE = 160.0</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.LINK_FIDELITY" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">LINK_FIDELITY</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.LINK_FIDELITY" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">LINK_FIDELITY = 0.99</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.CLASSICAL_LATENCY" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">CLASSICAL_LATENCY</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.CLASSICAL_LATENCY" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">CLASSICAL_LATENCY = 0.001</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.CLOSED_LOOP_SEEDS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">CLOSED_LOOP_SEEDS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.CLOSED_LOOP_SEEDS" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">CLOSED_LOOP_SEEDS = 64</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.BASELINE_POLICIES" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">BASELINE_POLICIES</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.BASELINE_POLICIES" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">BASELINE_POLICIES: <span title="tuple">tuple</span>[<span title="str">str</span>, ...] = ('fifo', 'fidelity_first', 'edf')</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.scenarios.SCENARIOS" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">SCENARIOS</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.SCENARIOS" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">SCENARIOS: <span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>, ...] = (<a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>('deadline_heavy', 'distributed_gate', <a class="autorefs autorefs-internal" title="            DRAWS
+
+
+  
+      module-attribute
+   (qnetbench.contention.DRAWS)" href="../contention/#qnetbench.contention.DRAWS">DRAWS</a>, <span title="qnetbench.scenarios._mix_builder">_mix_builder</span>('deadline_heavy'), <a class="autorefs autorefs-internal" title="            COHERENCE_TIME
+
+
+  
+      module-attribute
+   (qnetbench.contention.COHERENCE_TIME)" href="../contention/#qnetbench.contention.COHERENCE_TIME">COHERENCE_TIME</a>, False), <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>('fidelity_heavy', 'bqc', <a class="autorefs autorefs-internal" title="            DRAWS
+
+
+  
+      module-attribute
+   (qnetbench.contention.DRAWS)" href="../contention/#qnetbench.contention.DRAWS">DRAWS</a>, <span title="qnetbench.scenarios._mix_builder">_mix_builder</span>('fidelity_heavy'), <a class="autorefs autorefs-internal" title="            COHERENCE_TIME
+
+
+  
+      module-attribute
+   (qnetbench.contention.COHERENCE_TIME)" href="../contention/#qnetbench.contention.COHERENCE_TIME">COHERENCE_TIME</a>, False), <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>('verifiers', 'position_verification', <a class="autorefs autorefs-internal" title="            CLOSED_LOOP_SEEDS
+
+
+  
+      module-attribute
+   (qnetbench.scenarios.CLOSED_LOOP_SEEDS)" href="#qnetbench.scenarios.CLOSED_LOOP_SEEDS">CLOSED_LOOP_SEEDS</a>, <span title="qnetbench.scenarios._beside_qkd">_beside_qkd</span>('position_verification', {'rounds': 96}), <span title="math">math</span>.<span title="math.inf">inf</span>, True), <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>('gates', 'distributed_gate', <a class="autorefs autorefs-internal" title="            CLOSED_LOOP_SEEDS
+
+
+  
+      module-attribute
+   (qnetbench.scenarios.CLOSED_LOOP_SEEDS)" href="#qnetbench.scenarios.CLOSED_LOOP_SEEDS">CLOSED_LOOP_SEEDS</a>, <span title="qnetbench.scenarios._beside_qkd">_beside_qkd</span>('distributed_gate', {'reps': 64, 'basis': 'x'}), 0.05, True), <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>('switch', 'position_verification', <a class="autorefs autorefs-internal" title="            CLOSED_LOOP_SEEDS
+
+
+  
+      module-attribute
+   (qnetbench.scenarios.CLOSED_LOOP_SEEDS)" href="#qnetbench.scenarios.CLOSED_LOOP_SEEDS">CLOSED_LOOP_SEEDS</a>, <span title="qnetbench.scenarios._switch_builder">_switch_builder</span>, <span title="math">math</span>.<span title="math.inf">inf</span>, True))</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.scenarios.Scenario" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">Scenario</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">Scenario(name: <span title="str">str</span>, focus: <span title="str">str</span>, seeds: <span title="int">int</span>, build: <span title="collections.abc.Callable">Callable</span>[[<span title="int">int</span>], <span title="tuple">tuple</span>[<span title="list">list</span>[<a class="autorefs autorefs-internal" title="            TenantSpec
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantSpec)" href="../tenancy/#qnetbench.tenancy.TenantSpec">TenantSpec</a>], <span title="dict">dict</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>]] | None]], coherence: <span title="float">float</span>, closed_loop: <span title="bool">bool</span>)</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One fixed multi-tenant scheduling benchmark scenario.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.name" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">name</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.name" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">name: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.focus" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">focus</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.focus" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">focus: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.seeds" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">seeds</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.seeds" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">seeds: <span title="int">int</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.build" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">build</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.build" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">build: <span title="collections.abc.Callable">Callable</span>[[<span title="int">int</span>], <span title="tuple">tuple</span>[<span title="list">list</span>[<a class="autorefs autorefs-internal" title="            TenantSpec
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantSpec)" href="../tenancy/#qnetbench.tenancy.TenantSpec">TenantSpec</a>], <span title="dict">dict</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>]] | None]]</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.coherence" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">coherence</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.coherence" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">coherence: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.Scenario.closed_loop" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">closed_loop</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.Scenario.closed_loop" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">closed_loop: <span title="bool">bool</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.scenarios.ScenarioScore" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">ScenarioScore</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">ScenarioScore(scenario: <span title="str">str</span>, focus: <span title="str">str</span>, policy: <span title="str">str</span>, satisfaction: <span title="float">float</span>, worst_tenant: <span title="float">float</span>, utility: <span title="float">float</span>, finish: <span title="float">float</span>, seeds: <span title="int">int</span>)</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Mean policy performance on one scenario across seeds.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.scenario" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">scenario</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.scenario" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">scenario: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.focus" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">focus</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.focus" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">focus: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.policy" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">policy</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.policy" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">policy: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.satisfaction" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">satisfaction</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.satisfaction" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">satisfaction: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.worst_tenant" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">worst_tenant</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.worst_tenant" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">worst_tenant: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.utility" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">utility</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.utility" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">utility: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.finish" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">finish</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.finish" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">finish: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.seeds" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">seeds</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.scenarios.ScenarioScore.seeds" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">seeds: <span title="int">int</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="qnetbench.scenarios.ScenarioScore.as_dict" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">as_dict</span>
+
+
+<a href="#qnetbench.scenarios.ScenarioScore.as_dict" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">as_dict() -&gt; <span title="dict">dict</span>[<span title="str">str</span>, <span title="object">object</span>]</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def as_dict(self) -&gt; dict[str, object]:
+    return asdict(self)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.available_scenarios" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">available_scenarios</span>
+
+
+<a href="#qnetbench.scenarios.available_scenarios" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">available_scenarios() -&gt; <span title="list">list</span>[<span title="str">str</span>]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the names of the canonical scheduling scenarios, in standard order.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def available_scenarios() -&gt; list[str]:
+    """Return the names of the canonical scheduling scenarios, in standard order."""
+    return [s.name for s in SCENARIOS]</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.get_scenario" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">get_scenario</span>
+
+
+<a href="#qnetbench.scenarios.get_scenario" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">get_scenario(name: <span title="str">str</span>) -&gt; <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve one canonical scenario by name.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def get_scenario(name: str) -&gt; Scenario:
+    """Resolve one canonical scenario by name."""
+    try:
+        return _BY_NAME[name]
+    except KeyError:
+        known = ", ".join(available_scenarios())
+        raise KeyError(f"unknown scenario {name!r}; known: {known}") from None</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.load_policy" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">load_policy</span>
+
+
+<a href="#qnetbench.scenarios.load_policy" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">load_policy(spec: <span title="str">str</span>) -&gt; <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve a registered policy name or a <code>module.path:Attribute</code> import spec.</p>
+<p>If the imported attribute is a class, it is instantiated with no arguments.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def load_policy(spec: str) -&gt; Policy:
+    """Resolve a registered policy name or a ``module.path:Attribute`` import spec.
+
+    If the imported attribute is a class, it is instantiated with no arguments.
+    """
+    if ":" not in spec:
+        return get_policy(spec)
+    module_name, attr_name = spec.split(":", 1)
+    if not module_name or not attr_name:
+        raise ValueError(f"invalid policy spec {spec!r}; expected 'module.path:Object'")
+    module = importlib.import_module(module_name)
+    obj: object = module
+    for part in attr_name.split("."):
+        obj = getattr(obj, part)
+    if isinstance(obj, type):
+        obj = obj()
+    if not isinstance(obj, Policy):
+        raise TypeError(
+            f"{spec!r} resolved to {type(obj).__name__}, which does not implement Policy "
+            "(needs a `name` attribute and an `order(pending, now)` method)"
+        )
+    return obj</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.score_policy" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">score_policy</span>
+
+
+<a href="#qnetbench.scenarios.score_policy" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">score_policy(policy: <span title="str">str</span> | <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a>, scenario: <span title="str">str</span> | <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>, *, seeds: <span title="int">int</span> | None = None, supply: <span title="str">str</span> = 'reference') -&gt; <a class="autorefs autorefs-internal" title="            ScenarioScore
+
+
+  
+      dataclass
+   (qnetbench.scenarios.ScenarioScore)" href="#qnetbench.scenarios.ScenarioScore">ScenarioScore</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Evaluate <code>policy</code> on <code>scenario</code>, averaging across seeds.</p>
+<p><code>seeds</code> overrides the scenario's default seed count (useful for fast smoke checks).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def score_policy(
+    policy: str | Policy,
+    scenario: str | Scenario,
+    *,
+    seeds: int | None = None,
+    supply: str = "reference",
+) -&gt; ScenarioScore:
+    """Evaluate `policy` on `scenario`, averaging across seeds.
+
+    `seeds` overrides the scenario's default seed count (useful for fast smoke checks).
+    """
+    resolved_scenario = get_scenario(scenario) if isinstance(scenario, str) else scenario
+    resolved_policy = _resolve_policy(policy)
+    n_seeds = resolved_scenario.seeds if seeds is None else seeds
+    if n_seeds &lt; 1:
+        raise ValueError(f"seeds must be at least 1, got {n_seeds}")
+
+    name = resolved_policy.name
+    previous = _REGISTRY.get(name)
+    registered_temporarily = previous is not resolved_policy
+    if registered_temporarily:
+        register_policy(resolved_policy, replace=True)
+
+    try:
+        sats: list[float] = []
+        worsts: list[float] = []
+        utils: list[float] = []
+        finishes: list[float] = []
+        link = LinkModel(1.0 / RATE, LINK_FIDELITY, 0.0)
+        model = (
+            ExecutionModel(arrivals="closed_loop")
+            if resolved_scenario.closed_loop
+            else ExecutionModel()
+        )
+        for seed in range(n_seeds):
+            tenants, placement = resolved_scenario.build(seed)
+            run = run_tenants(
+                tenants,
+                seed=seed,
+                arbitration=f"policy:{name}",
+                link=link,
+                classical_latency=CLASSICAL_LATENCY,
+                coherence_time=resolved_scenario.coherence,
+                model=model,
+                supply=supply,
+                placement=placement,
+            )
+            per_tenant = [contract_satisfaction(run.traces[t.name]) for t in tenants]
+            focus_names = [t.name for t in tenants if t.app == resolved_scenario.focus]
+            sats.append(statistics.fmean(per_tenant))
+            worsts.append(min(per_tenant))
+            utils.append(
+                statistics.fmean(application_utility(run.traces[n]) for n in focus_names)
+            )
+            finishes.append(max(run.traces[n][-1].t for n in focus_names))
+    finally:
+        if registered_temporarily:
+            if previous is None:
+                _REGISTRY.pop(name, None)
+            else:
+                _REGISTRY[name] = previous
+
+    return ScenarioScore(
+        scenario=resolved_scenario.name,
+        focus=resolved_scenario.focus,
+        policy=name,
+        satisfaction=statistics.fmean(sats),
+        worst_tenant=statistics.fmean(worsts),
+        utility=statistics.fmean(utils),
+        finish=statistics.fmean(finishes),
+        seeds=n_seeds,
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.score_policies" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">score_policies</span>
+
+
+<a href="#qnetbench.scenarios.score_policies" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">score_policies(policies: <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span> | <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a>], scenarios: <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span> | <a class="autorefs autorefs-internal" title="            Scenario
+
+
+  
+      dataclass
+   (qnetbench.scenarios.Scenario)" href="#qnetbench.scenarios.Scenario">Scenario</a>] | None = None, *, seeds: <span title="int">int</span> | None = None, supply: <span title="str">str</span> = 'reference') -&gt; <span title="list">list</span>[<a class="autorefs autorefs-internal" title="            ScenarioScore
+
+
+  
+      dataclass
+   (qnetbench.scenarios.ScenarioScore)" href="#qnetbench.scenarios.ScenarioScore">ScenarioScore</a>]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Evaluate every policy in <code>policies</code> across <code>scenarios</code> (default: all 5).</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def score_policies(
+    policies: Sequence[str | Policy],
+    scenarios: Sequence[str | Scenario] | None = None,
+    *,
+    seeds: int | None = None,
+    supply: str = "reference",
+) -&gt; list[ScenarioScore]:
+    """Evaluate every policy in `policies` across `scenarios` (default: all 5)."""
+    chosen_scenarios: Sequence[str | Scenario] = (
+        SCENARIOS if scenarios is None else scenarios
+    )
+    resolved_policies = [_resolve_policy(p) for p in policies]
+    out: list[ScenarioScore] = []
+    for scenario in chosen_scenarios:
+        for policy in resolved_policies:
+            out.append(score_policy(policy, scenario, seeds=seeds, supply=supply))
+    return out</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.render_scores" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">render_scores</span>
+
+
+<a href="#qnetbench.scenarios.render_scores" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">render_scores(scores: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            ScenarioScore
+
+
+  
+      dataclass
+   (qnetbench.scenarios.ScenarioScore)" href="#qnetbench.scenarios.ScenarioScore">ScenarioScore</a>]) -&gt; <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Format <code>ScenarioScore</code> rows as a readable comparison table.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def render_scores(scores: Sequence[ScenarioScore]) -&gt; str:
+    """Format `ScenarioScore` rows as a readable comparison table."""
+    lines = [
+        f"{'scenario':16}{'focus':24}{'policy':18}"
+        f"{'satisfaction':&gt;13}{'worst':&gt;8}{'utility':&gt;9}{'finish':&gt;9}",
+        "-" * 97,
+    ]
+    prev_scenario: str | None = None
+    for row in scores:
+        if prev_scenario is not None and row.scenario != prev_scenario:
+            lines.append("")
+        lines.append(
+            f"{row.scenario:16}{row.focus:24}{row.policy:18}"
+            f"{row.satisfaction:13.3f}{row.worst_tenant:8.3f}"
+            f"{row.utility:9.3f}{row.finish:9.2f}"
+        )
+        prev_scenario = row.scenario
+    return "\n".join(lines)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.scenarios.scores_to_json" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">scores_to_json</span>
+
+
+<a href="#qnetbench.scenarios.scores_to_json" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">scores_to_json(scores: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            ScenarioScore
+
+
+  
+      dataclass
+   (qnetbench.scenarios.ScenarioScore)" href="#qnetbench.scenarios.ScenarioScore">ScenarioScore</a>]) -&gt; <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Serialize <code>ScenarioScore</code> rows to formatted JSON.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/scenarios.py</code></summary>
+              <pre class="highlight"><code class="language-python">def scores_to_json(scores: Sequence[ScenarioScore]) -&gt; str:
+    """Serialize `ScenarioScore` rows to formatted JSON."""
+    return json.dumps([s.as_dict() for s in scores], indent=2)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../policies/" class="btn btn-neutral float-left" title="qnetbench.policies"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../metrics/" class="btn btn-neutral float-right" title="qnetbench.metrics">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../policies/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../metrics/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

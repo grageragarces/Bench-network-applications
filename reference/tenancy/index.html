@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/reference/tenancy/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>qnetbench.tenancy - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "qnetbench.tenancy";
+        var mkdocs_page_input_path = "reference/tenancy.md";
+        var mkdocs_page_url = "/Bench-network-applications/reference/tenancy/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/tenancy/">Concurrent & multipartite tenancy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/circuits/">Circuits</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../tutorials/distributed-circuits/">Tutorial — Load any distributed circuit</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../scenarios/">qnetbench.scenarios</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">qnetbench.tenancy</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#qnetbench.tenancy"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;tenancy</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.Arrivals"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;Arrivals</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.Aging"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;Aging</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.Service"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;Service</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.SupplyName"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;SupplyName</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.AS_QUEUE_MODEL"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;AS_QUEUE_MODEL</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ExecutionModel</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.arrivals"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;arrivals</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.aging"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;aging</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.memory_noise"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;memory_noise</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.missed_deadline"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;missed_deadline</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.service_unit"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;service_unit</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.service"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;service</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.storage"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;storage</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.ExecutionModel.stored_pair"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;stored_pair</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TenantSpec</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec.name"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;name</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec.app"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;app</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec.cfg"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;cfg</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec.arrivals"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;arrivals</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantSpec.demand_override"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;demand_override</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TenantsRun</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.traces"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;traces</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.tenants"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;tenants</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.arbitration"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;arbitration</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.seed"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;seed</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.model"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;model</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.link"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;link</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.supply"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;supply</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.coherence_time"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;coherence_time</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.placement"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;placement</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.topology"><code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;topology</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.manifest"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;manifest</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.tenancy.TenantsRun.write"><code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;write</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.run_tenants"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;run_tenants</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.contract_satisfaction"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;contract_satisfaction</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.application_utility"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;application_utility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.tenancy.queue_model_on_link"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;queue_model_on_link</a>
+    </li>
+        </ul>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">API reference</li>
+      <li class="breadcrumb-item active">qnetbench.tenancy</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/reference/tenancy.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="qnetbenchtenancy"><code>qnetbench.tenancy</code><a class="headerlink" href="#qnetbenchtenancy" title="Permanent link">&para;</a></h1>
+<p>Concurrent multi-tenant execution on a shared link, a star switch, or an arbitrary
+multi-hop <code>Topology</code> (supporting both 2-party and multipartite <code>&gt;2</code>-role tenants).</p>
+<p>Narrative guide: <a href="../../guide/tenancy/">Concurrent &amp; multipartite tenancy</a> and
+<a href="../../guide/contention/">Contention</a>.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="qnetbench.tenancy" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <span class="doc doc-object-name doc-module-name">qnetbench.tenancy</span>
+
+
+<a href="#qnetbench.tenancy" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Several applications running at once on one shared link, with a policy choosing who is
+served next.</p>
+<p><code>qnetbench.contention</code> models this as a queue of demands and assumes what each is worth.
+Here the applications really run, so what comes back is measured. The same mixes can go
+through both, which shows where the queue predicts execution and where it does not.</p>
+<p>The modelling decisions are kept changeable on purpose. Four are fields of <code>ExecutionModel</code>,
+whose defaults are:</p>
+<pre><code>1. arrivals         "paced": a tenant's k-th request goes out no earlier than a schedule,
+                    which gives a like-for-like comparison with the queue model.
+                    Alternative: "closed_loop", all start together with no schedule.
+2. aging            "held_qubits": a new pair is fresh, and qubits decay while held.
+                    Alternatives: "queue_wait" as in the queue model, or "none".
+   memory_noise     "dephasing" on held qubits. Alternative: "depolarizing".
+3. missed_deadline  "serve_late": served anyway, with a violation in the trace.
+                    Alternative: "drop", where the request uses no link capacity and the
+                    application gets a maximally mixed pair, since none can handle
+                    being refused one.
+4. service_unit     "pair": the policy chooses again after every pair.
+                    Alternative: "request", where a request keeps the link until done.
+</code></pre>
+<p>The other two are structural, and changing them means changing code:</p>
+<pre><code>5. One trace per tenant, each valid under the unchanged trace schema, plus a small
+   manifest (`TenantsRun.write`). A single merged trace needs a tenant field on each
+   event, which is a contract change.
+6. Two-role applications on one link (`_check_scope`), or, with `placement`, on two
+   leaves of a star whose hub swaps their pairs (`qnetbench.backends.reference.switch`).
+   When `topology` is passed (`qnetbench.backends.reference.network`), tenants of any
+   role count may share the network by mapping each tenant's roles onto physical nodes
+   (`{role: node}` in `placement`; 2-role tenants may also pass `(u, v)`).
+</code></pre>
+<p>Tenants do not compete for memory qubits or node time, only for the link.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.tenancy.Arrivals" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">Arrivals</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.Arrivals" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">Arrivals = <span title="typing.Literal">Literal</span>['paced', 'closed_loop']</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.tenancy.Aging" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">Aging</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.Aging" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">Aging = <span title="typing.Literal">Literal</span>['held_qubits', 'queue_wait', 'none']</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.tenancy.Service" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">Service</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.Service" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">Service = <span title="typing.Literal">Literal</span>['on_demand', 'ticks', 'free_running']</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.tenancy.SupplyName" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">SupplyName</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.SupplyName" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">SupplyName = <span title="typing.Literal">Literal</span>['reference', 'sequence', 'netsquid']</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="qnetbench.tenancy.AS_QUEUE_MODEL" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">AS_QUEUE_MODEL</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.AS_QUEUE_MODEL" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">AS_QUEUE_MODEL = <a class="autorefs autorefs-internal" title="            ExecutionModel
+
+
+  
+      dataclass
+   (qnetbench.tenancy.ExecutionModel)" href="#qnetbench.tenancy.ExecutionModel">ExecutionModel</a>(<span title="qnetbench.tenancy.ExecutionModel(aging)">aging</span>='queue_wait', <span title="qnetbench.tenancy.ExecutionModel(missed_deadline)">missed_deadline</span>='drop', <span title="qnetbench.tenancy.ExecutionModel(service)">service</span>='ticks')</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.tenancy.ExecutionModel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">ExecutionModel</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">ExecutionModel(arrivals: <a class="autorefs autorefs-internal" title="            Arrivals
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Arrivals)" href="#qnetbench.tenancy.Arrivals">Arrivals</a> = 'paced', aging: <a class="autorefs autorefs-internal" title="            Aging
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Aging)" href="#qnetbench.tenancy.Aging">Aging</a> = 'held_qubits', memory_noise: <span title="qnetbench.backends.reference.qstate.MemoryNoise">MemoryNoise</span> = 'dephasing', missed_deadline: <span title="qnetbench.backends.reference.link.MissedDeadline">MissedDeadline</span> = 'serve_late', service_unit: <span title="qnetbench.backends.reference.link.ServiceUnit">ServiceUnit</span> = 'pair', service: <a class="autorefs autorefs-internal" title="            Service
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Service)" href="#qnetbench.tenancy.Service">Service</a> = 'on_demand', storage: <span title="int">int</span> = 1, stored_pair: <span title="qnetbench.backends.reference.link.StoredPair">StoredPair</span> = 'newest')</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>How concurrent execution behaves. See the module docstring for why each default.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.arrivals" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">arrivals</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.arrivals" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">arrivals: <a class="autorefs autorefs-internal" title="            Arrivals
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Arrivals)" href="#qnetbench.tenancy.Arrivals">Arrivals</a> = 'paced'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.aging" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">aging</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.aging" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">aging: <a class="autorefs autorefs-internal" title="            Aging
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Aging)" href="#qnetbench.tenancy.Aging">Aging</a> = 'held_qubits'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.memory_noise" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">memory_noise</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.memory_noise" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">memory_noise: <span title="qnetbench.backends.reference.qstate.MemoryNoise">MemoryNoise</span> = 'dephasing'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.missed_deadline" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">missed_deadline</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.missed_deadline" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">missed_deadline: <span title="qnetbench.backends.reference.link.MissedDeadline">MissedDeadline</span> = 'serve_late'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.service_unit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">service_unit</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.service_unit" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">service_unit: <span title="qnetbench.backends.reference.link.ServiceUnit">ServiceUnit</span> = 'pair'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.service" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">service</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.service" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">service: <a class="autorefs autorefs-internal" title="            Service
+
+
+  
+      module-attribute
+   (qnetbench.tenancy.Service)" href="#qnetbench.tenancy.Service">Service</a> = 'on_demand'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.storage" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">storage</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.storage" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">storage: <span title="int">int</span> = 1</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.ExecutionModel.stored_pair" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">stored_pair</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.ExecutionModel.stored_pair" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">stored_pair: <span title="qnetbench.backends.reference.link.StoredPair">StoredPair</span> = 'newest'</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.tenancy.TenantSpec" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">TenantSpec</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">TenantSpec(name: <span title="str">str</span>, app: <span title="str">str</span>, cfg: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="object">object</span>] = <span title="dict">dict</span>(), arrivals: <span title="tuple">tuple</span>[<span title="float">float</span>, ...] = (), demand_override: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="object">object</span>] = <span title="dict">dict</span>())</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One application instance on the shared link.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantSpec.name" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">name</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec.name" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">name: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantSpec.app" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">app</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec.app" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">app: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantSpec.cfg" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">cfg</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec.cfg" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">cfg: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="object">object</span>] = <span title="dataclasses.field">field</span>(<span title="dataclasses.field(default_factory)">default_factory</span>=<span title="dict">dict</span>)</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantSpec.arrivals" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">arrivals</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec.arrivals" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">arrivals: <span title="tuple">tuple</span>[<span title="float">float</span>, ...] = ()</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantSpec.demand_override" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">demand_override</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantSpec.demand_override" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">demand_override: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="object">object</span>] = <span title="dataclasses.field">field</span>(<span title="dataclasses.field(default_factory)">default_factory</span>=<span title="dict">dict</span>)</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.tenancy.TenantsRun" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">TenantsRun</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">TenantsRun(traces: <span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<a class="autorefs autorefs-internal" title="            Event
+
+
+  
+      module-attribute
+   (qnetbench.trace.events.Event)" href="../trace/#qnetbench.trace.events.Event">Event</a>]], tenants: <span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            TenantSpec
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantSpec)" href="#qnetbench.tenancy.TenantSpec">TenantSpec</a>, ...], arbitration: <span title="str">str</span>, seed: <span title="int">int</span>, model: <a class="autorefs autorefs-internal" title="            ExecutionModel
+
+
+  
+      dataclass
+   (qnetbench.tenancy.ExecutionModel)" href="#qnetbench.tenancy.ExecutionModel">ExecutionModel</a>, link: <a class="autorefs autorefs-internal" title="            LinkModel
+
+
+  
+      dataclass
+   (qnetbench.topology.LinkModel)" href="../topology/#qnetbench.topology.LinkModel">LinkModel</a>, supply: <span title="str">str</span>, coherence_time: <span title="float">float</span>, placement: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>] | <span title="dict">dict</span>[<span title="str">str</span>, <span title="str">str</span>]] | None = None, topology: <span title="str">str</span> | None = None)</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One trace per tenant, and what produced them.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.traces" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">traces</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.traces" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">traces: <span title="dict">dict</span>[<span title="str">str</span>, <span title="list">list</span>[<a class="autorefs autorefs-internal" title="            Event
+
+
+  
+      module-attribute
+   (qnetbench.trace.events.Event)" href="../trace/#qnetbench.trace.events.Event">Event</a>]]</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.tenants" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">tenants</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.tenants" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">tenants: <span title="tuple">tuple</span>[<a class="autorefs autorefs-internal" title="            TenantSpec
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantSpec)" href="#qnetbench.tenancy.TenantSpec">TenantSpec</a>, ...]</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.arbitration" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">arbitration</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.arbitration" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">arbitration: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.seed" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">seed</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.seed" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">seed: <span title="int">int</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.model" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">model</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.model" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">model: <a class="autorefs autorefs-internal" title="            ExecutionModel
+
+
+  
+      dataclass
+   (qnetbench.tenancy.ExecutionModel)" href="#qnetbench.tenancy.ExecutionModel">ExecutionModel</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.link" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">link</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.link" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">link: <a class="autorefs autorefs-internal" title="            LinkModel
+
+
+  
+      dataclass
+   (qnetbench.topology.LinkModel)" href="../topology/#qnetbench.topology.LinkModel">LinkModel</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.supply" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">supply</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.supply" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">supply: <span title="str">str</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.coherence_time" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">coherence_time</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.coherence_time" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">coherence_time: <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.placement" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">placement</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.placement" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">placement: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>] | <span title="dict">dict</span>[<span title="str">str</span>, <span title="str">str</span>]] | None = None</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.topology" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">topology</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.tenancy.TenantsRun.topology" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">topology: <span title="str">str</span> | None = None</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.manifest" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">manifest</span>
+
+
+<a href="#qnetbench.tenancy.TenantsRun.manifest" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">manifest() -&gt; <span title="dict">dict</span>[<span title="str">str</span>, <span title="object">object</span>]</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def manifest(self) -&gt; dict[str, object]:
+    extra: dict[str, object] = {}
+    if self.topology is not None:
+        extra["topology"] = self.topology
+    if self.placement is not None:
+        extra["placement"] = {
+            name: list(ends) if isinstance(ends, tuple) else dict(ends)
+            for name, ends in self.placement.items()
+        }
+    return {
+        **extra,
+        "arbitration": self.arbitration,
+        "seed": self.seed,
+        "supply": self.supply,
+        "model": asdict(self.model),
+        "link": asdict(self.link),
+        "coherence_time": None if math.isinf(self.coherence_time) else self.coherence_time,
+        "tenants": [
+            {"name": t.name, "app": t.app, "trace": f"{t.name}.jsonl"} for t in self.tenants
+        ],
+    }</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h5 id="qnetbench.tenancy.TenantsRun.write" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">write</span>
+
+
+<a href="#qnetbench.tenancy.TenantsRun.write" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">write(out_dir: <span title="pathlib.Path">Path</span>) -&gt; None</code></pre>
+
+    <div class="doc doc-contents ">
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def write(self, out_dir: Path) -&gt; None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, events in self.traces.items():
+        write_trace(out_dir / f"{name}.jsonl", events)
+    write_atomic(out_dir / "manifest.json", json.dumps(self.manifest(), indent=2) + "\n")</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.tenancy.run_tenants" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">run_tenants</span>
+
+
+<a href="#qnetbench.tenancy.run_tenants" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">run_tenants(tenants: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            TenantSpec
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantSpec)" href="#qnetbench.tenancy.TenantSpec">TenantSpec</a>], *, seed: <span title="int">int</span> = 0, arbitration: <span title="str">str</span> = 'native', link: <a class="autorefs autorefs-internal" title="            LinkModel
+
+
+  
+      dataclass
+   (qnetbench.topology.LinkModel)" href="../topology/#qnetbench.topology.LinkModel">LinkModel</a> | None = None, classical_latency: <span title="float">float</span> | None = None, coherence_time: <span title="float">float</span> = <span title="math.inf">inf</span>, model: <a class="autorefs autorefs-internal" title="            ExecutionModel
+
+
+  
+      dataclass
+   (qnetbench.tenancy.ExecutionModel)" href="#qnetbench.tenancy.ExecutionModel">ExecutionModel</a> | None = None, supply: <span title="str">str</span> = 'reference', supply_window: <span title="float">float</span> = 1.0, supply_options: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>] | None = None, placement: <span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <a class="autorefs autorefs-internal" title="            TenantPlacement
+
+
+  
+      module-attribute
+   (qnetbench.backends.reference.network.TenantPlacement)" href="../backends/#qnetbench.backends.reference.network.TenantPlacement">TenantPlacement</a>] | None = None, topology: <a class="autorefs autorefs-internal" title="            Topology
+
+
+  
+      dataclass
+   (qnetbench.topology.Topology)" href="../topology/#qnetbench.topology.Topology">Topology</a> | None = None) -&gt; <a class="autorefs autorefs-internal" title="            TenantsRun
+
+
+  
+      dataclass
+   (qnetbench.tenancy.TenantsRun)" href="#qnetbench.tenancy.TenantsRun">TenantsRun</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Run <code>tenants</code> together, sharing one link, and return a trace for each.</p>
+<p><code>link</code> describes entanglement generation. Its <code>attempt_latency</code> is also the classical
+delay unless <code>classical_latency</code> says otherwise, as in <code>run_once</code>.</p>
+<p><code>coherence_time</code> is what the model's <code>aging</code> applies. For "queue_wait" it is the time
+constant of a pair's fidelity, and for "held_qubits" it is each qubit's own, so a pair
+held on both sides decays twice as fast.</p>
+<p>Fixing <code>seed</code> fixes the supply, so policies are compared on the same sequence of pairs.
+<code>supply_window</code> is how many seconds of pairs a simulator supply generates up front, and a
+run that needs more stops with an error saying so. <code>supply_options</code> go to that backend, such
+as <code>{"timing": "exponential"}</code> on NetSquid or <code>{"memo_size": 50}</code> on SeQUeNCe.</p>
+<p><code>placement</code> without <code>topology</code> runs two-role tenants on a star instead of one link: it
+names the two leaves each tenant's roles sit on, and every leaf has its own link to a hub,
+described by <code>link</code>, whose switch swaps a pair from each leg into the tenant's end-to-end
+pair. Only on-demand service is supported there, and with "held_qubits" aging the pair that
+reaches the hub first decays while it waits for the other.</p>
+<p><code>topology</code> with <code>placement</code> runs tenants on an arbitrary multi-hop <code>Topology</code> via
+<code>NetworkServer</code>. Two-role tenants may be placed as <code>(u, v)</code> or <code>{role: node}</code>; tenants with
+more than two roles must be placed as <code>{role: node}</code> covering every role of the application.
+Each entanglement request routes between the physical nodes assigned to its <code>(src, dst)</code>
+roles.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def run_tenants(
+    tenants: Sequence[TenantSpec],
+    *,
+    seed: int = 0,
+    arbitration: str = "native",
+    link: LinkModel | None = None,
+    classical_latency: float | None = None,
+    coherence_time: float = math.inf,
+    model: ExecutionModel | None = None,
+    supply: str = "reference",
+    supply_window: float = 1.0,
+    supply_options: Mapping[str, Any] | None = None,
+    placement: Mapping[str, TenantPlacement] | None = None,
+    topology: Topology | None = None,
+) -&gt; TenantsRun:
+    """Run `tenants` together, sharing one link, and return a trace for each.
+
+    `link` describes entanglement generation. Its `attempt_latency` is also the classical
+    delay unless `classical_latency` says otherwise, as in `run_once`.
+
+    `coherence_time` is what the model's `aging` applies. For "queue_wait" it is the time
+    constant of a pair's fidelity, and for "held_qubits" it is each qubit's own, so a pair
+    held on both sides decays twice as fast.
+
+    Fixing `seed` fixes the supply, so policies are compared on the same sequence of pairs.
+    `supply_window` is how many seconds of pairs a simulator supply generates up front, and a
+    run that needs more stops with an error saying so. `supply_options` go to that backend, such
+    as `{"timing": "exponential"}` on NetSquid or `{"memo_size": 50}` on SeQUeNCe.
+
+    `placement` without `topology` runs two-role tenants on a star instead of one link: it
+    names the two leaves each tenant's roles sit on, and every leaf has its own link to a hub,
+    described by `link`, whose switch swaps a pair from each leg into the tenant's end-to-end
+    pair. Only on-demand service is supported there, and with "held_qubits" aging the pair that
+    reaches the hub first decays while it waits for the other.
+
+    `topology` with `placement` runs tenants on an arbitrary multi-hop `Topology` via
+    `NetworkServer`. Two-role tenants may be placed as `(u, v)` or `{role: node}`; tenants with
+    more than two roles must be placed as `{role: node}` covering every role of the application.
+    Each entanglement request routes between the physical nodes assigned to its `(src, dst)`
+    roles.
+    """
+    if math.isnan(coherence_time) or coherence_time &lt;= 0.0:
+        raise ValueError(f"coherence_time must be &gt; 0 (or inf), got {coherence_time!r}")
+    if classical_latency is not None and (
+        not math.isfinite(classical_latency) or classical_latency &lt; 0.0
+    ):
+        raise ValueError(
+            f"classical_latency must be finite and &gt;= 0, got {classical_latency!r}"
+        )
+    model = model or ExecutionModel()
+    link = link or LinkModel()
+    apps = _check_scope(tenants, allow_multipartite=topology is not None)
+    label, policy = _parse_arbitration(arbitration)
+    _reset(policy)
+
+    engine = Engine()
+    server: LinkServer | SwitchServer | NetworkServer
+    if topology is not None:
+        if placement is None:
+            raise ValueError("`placement` is required when `topology` is given")
+        server = _network(
+            engine,
+            tenants,
+            apps,
+            topology,
+            placement,
+            policy=typing.cast("Policy | None", policy),
+            model=model,
+            link=link,
+            classical_latency=classical_latency,
+            coherence_time=coherence_time,
+            supply=supply,
+            seed=seed,
+            supply_window=supply_window,
+            supply_options=supply_options,
+        )
+    elif placement is None:
+        supplier = _supply_backend(
+            supply, link, classical_latency, seed, supply_window, **(supply_options or {})
+        )
+        server = LinkServer(
+            engine,
+            lambda _src, _dst, pairs: supplier._sample_pairs("alice", "bob", pairs),
+            policy=typing.cast("Policy | None", policy),
+            service_unit=model.service_unit,
+            missed_deadline=model.missed_deadline,
+            period=link.attempt_latency if model.service == "ticks" else None,
+            storage=model.storage if model.service == "free_running" else None,
+            stored_pair=model.stored_pair,
+        )
+    else:
+        star_placement: dict[str, tuple[str, str]] = {}
+        for tname, entry in placement.items():
+            if not isinstance(entry, tuple):
+                raise ValueError(
+                    f"star-switch placement for {tname!r} expects a (leaf_a, leaf_b) 2-tuple; "
+                    "pass `topology=...` for role-dict placements"
+                )
+            star_placement[tname] = entry
+        server = _switch(
+            engine,
+            tenants,
+            star_placement,
+            policy=typing.cast("Policy | None", policy),
+            model=model,
+            link=link,
+            classical_latency=classical_latency,
+            coherence_time=coherence_time,
+            supply=supply,
+            seed=seed,
+            supply_window=supply_window,
+            supply_options=supply_options,
+        )
+    tenant_link = (
+        link if classical_latency is None else replace(link, attempt_latency=classical_latency)
+    )
+
+    backends: dict[str, ReferenceBackend] = {}
+    for index, tenant in enumerate(tenants):
+        app = apps[tenant.name]
+        roles = app.roles()
+        backend = ReferenceBackend(
+            default_topology(roles, link=tenant_link),
+            seed=_tenant_seed(seed, index, len(tenants)),
+            arbitration=label,
+            coherence_time=coherence_time if model.aging == "queue_wait" else math.inf,
+            engine=engine,
+        )
+        backend.shared_link = server
+        backend.tenant = tenant.name
+        backend.queue_wait_aging = model.aging == "queue_wait"
+        backend.demand_override = _checked_override(dict(tenant.demand_override))
+        if model.arrivals == "paced":
+            backend.arrivals = tenant.arrivals
+        if model.aging == "held_qubits" and not math.isinf(coherence_time):
+            backend.enable_memory(coherence_time, model.memory_noise)
+        backend.start(app, dict(tenant.cfg), {role: role for role in roles})
+        backends[tenant.name] = backend
+
+    server.start()
+    engine.run()
+
+    saved_placement: dict[str, tuple[str, str] | dict[str, str]] | None = None
+    if placement is not None:
+        saved_placement = {
+            name: entry if isinstance(entry, tuple) else dict(entry)
+            for name, entry in placement.items()
+        }
+
+    return TenantsRun(
+        traces={name: backend.collect() for name, backend in backends.items()},
+        tenants=tuple(tenants),
+        arbitration=label,
+        seed=seed,
+        model=model,
+        link=link,
+        supply=supply,
+        coherence_time=coherence_time,
+        placement=saved_placement,
+        topology=None if topology is None else topology.name,
+    )</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.tenancy.contract_satisfaction" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">contract_satisfaction</span>
+
+
+<a href="#qnetbench.tenancy.contract_satisfaction" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">contract_satisfaction(events: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            Event
+
+
+  
+      module-attribute
+   (qnetbench.trace.events.Event)" href="../trace/#qnetbench.trace.events.Event">Event</a>], *, ignore: <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] = ('staleness',)) -&gt; <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>The fraction of a trace's requests with no contract violation, as <code>simulate</code> scores
+them. Staleness is ignored by default because the queue model does not check it.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def contract_satisfaction(
+    events: Sequence[Event], *, ignore: Sequence[str] = ("staleness",)
+) -&gt; float:
+    """The fraction of a trace's requests with no contract violation, as `simulate` scores
+    them. Staleness is ignored by default because the queue model does not check it."""
+    requested = {e.req_id for e in events if isinstance(e, EntanglementRequested)}
+    if not requested:
+        return 1.0
+    failed = {
+        e.req_id
+        for e in events
+        if isinstance(e, ContractViolation) and e.violation not in ignore
+    }
+    return 1.0 - len(failed &amp; requested) / len(requested)</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.tenancy.application_utility" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">application_utility</span>
+
+
+<a href="#qnetbench.tenancy.application_utility" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">application_utility(events: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            Event
+
+
+  
+      module-attribute
+   (qnetbench.trace.events.Event)" href="../trace/#qnetbench.trace.events.Event">Event</a>]) -&gt; <span title="float">float</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>What the application itself reported, as the metrics report defines it.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def application_utility(events: Sequence[Event]) -&gt; float:
+    """What the application itself reported, as the metrics report defines it."""
+    return compute_report(events).app_utility</code></pre>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.tenancy.queue_model_on_link" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">queue_model_on_link</span>
+
+
+<a href="#qnetbench.tenancy.queue_model_on_link" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">queue_model_on_link(tenants: <span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            Tenant
+
+
+  
+      dataclass
+   (qnetbench.contention.Tenant)" href="../contention/#qnetbench.contention.Tenant">Tenant</a>], policy: <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a>, *, capacity: <span title="float">float</span>, link_fidelity: <span title="float">float</span>, coherence_time: <span title="float">float</span>) -&gt; <a class="autorefs autorefs-internal" title="            ContentionResult
+
+
+  
+      dataclass
+   (qnetbench.contention.ContentionResult)" href="../contention/#qnetbench.contention.ContentionResult">ContentionResult</a></code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p><code>contention.simulate</code>, computed by the link server with no applications running.</p>
+<p>It has to give the same answer, which is what makes the server trustworthy as the
+thing the applications then run on. Any gap between the queue model and execution is
+therefore down to the applications and the physics, not the server.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/tenancy.py</code></summary>
+              <pre class="highlight"><code class="language-python">def queue_model_on_link(
+    tenants: Sequence[Tenant],
+    policy: Policy,
+    *,
+    capacity: float,
+    link_fidelity: float,
+    coherence_time: float,
+) -&gt; ContentionResult:
+    """`contention.simulate`, computed by the link server with no applications running.
+
+    It has to give the same answer, which is what makes the server trustworthy as the
+    thing the applications then run on. Any gap between the queue model and execution is
+    therefore down to the applications and the physics, not the server.
+    """
+    _reset(policy)
+    engine = Engine()
+    server = LinkServer(
+        engine,
+        lambda _src, _dst, _pairs: (0.0, [link_fidelity]),
+        policy=policy,
+        service_unit="pair",
+        missed_deadline="drop",
+        period=1.0 / capacity,
+    )
+    arrivals = sorted(
+        (
+            (when, index, tenant)
+            for index, tenant in enumerate(tenants)
+            for when in arrival_times(tenant)
+        ),
+        key=lambda item: item[0],
+    )
+    met: list[tuple[str, bool]] = []
+
+    def enter(when: float, index: int, tenant: Tenant) -&gt; None:
+        deadline = when + tenant.budget if tenant.budget is not None else None
+        limit = deadline if deadline is not None else math.inf
+
+        def served(
+            _latency: float, fidelities: list[float], waited: float, _last: bool, _stored: float
+        ) -&gt; None:
+            delivered = _age_fidelity(fidelities[0], waited, coherence_time)
+            met.append((tenant.app, delivered &gt;= tenant.min_fidelity and engine.now &lt;= limit))
+
+        def dropped(_pairs: int) -&gt; None:
+            met.append((tenant.app, False))
+
+        request = LinkRequest(
+            src="t",
+            dst="l",
+            remaining=1,
+            demand=Demand(min_fidelity=tenant.min_fidelity, deadline=deadline),
+            arrival=when,
+            on_served=served,
+            on_dropped=dropped,
+            tenant=f"{tenant.app}-{index}",
+        )
+        engine.call_at(when, lambda: server.submit(request))
+
+    for when, index, tenant in arrivals:
+        enter(when, index, tenant)
+    engine.run()
+
+    result = ContentionResult(policy=policy.name)
+    if met:
+        result.aggregate_utility = sum(ok for _, ok in met) / len(met)
+    result.violation_rate = 1.0 - result.aggregate_utility
+    for app in {app for app, _ in met}:
+        outcomes = [ok for name, ok in met if name == app]
+        result.per_app[app] = sum(outcomes) / len(outcomes)
+    return result</code></pre>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../contention/" class="btn btn-neutral float-left" title="qnetbench.contention"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../spec/" class="btn btn-neutral float-right" title="qnetbench.spec">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../contention/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../spec/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

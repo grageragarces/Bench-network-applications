@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/guide/tenancy/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Concurrent & multipartite tenancy - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Concurrent \u0026 multipartite tenancy";
+        var mkdocs_page_input_path = "guide/tenancy.md";
+        var mkdocs_page_url = "/Bench-network-applications/guide/tenancy/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Concurrent & multipartite tenancy</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#execution-modes">Execution modes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#single-link-and-star-switch-runs">Single-link and star-switch runs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#multi-hop-and-multipartite-concurrent-tenancy">Multi-hop and multipartite concurrent tenancy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#controlling-the-execution-model">Controlling the execution model</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#saving-multi-tenant-runs">Saving multi-tenant runs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#canonical-scheduling-scenarios">Canonical scheduling scenarios</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#api">API</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../circuits/">Circuits</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../tutorials/distributed-circuits/">Tutorial — Load any distributed circuit</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/scenarios/">qnetbench.scenarios</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/tenancy/">qnetbench.tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Concurrent & multipartite tenancy</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/guide/tenancy.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="concurrent-multipartite-tenancy">Concurrent &amp; multipartite tenancy<a class="headerlink" href="#concurrent-multipartite-tenancy" title="Permanent link">&para;</a></h1>
+<p><a href="../contention/"><code>qnetbench.contention</code></a> models multi-tenant scheduling as a fast
+queueing abstraction. <a href="../../reference/tenancy/"><code>qnetbench.tenancy</code></a> actually runs the
+applications together on one discrete-event engine and measures real contract
+satisfaction and application utility — on a single shared link, a star switch, or an
+arbitrary multi-hop <code>Topology</code> with both 2-party and multipartite (<code>&gt;2</code>-role) tenants.</p>
+<h2 id="execution-modes">Execution modes<a class="headerlink" href="#execution-modes" title="Permanent link">&para;</a></h2>
+<p><code>run_tenants</code> supports three network topologies, selected by <code>placement</code> and <code>topology</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Arguments</th>
+<th>Server</th>
+<th>Supported tenants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Single shared link</strong></td>
+<td><code>placement=None</code>, <code>topology=None</code></td>
+<td><code>LinkServer</code></td>
+<td>2-role apps</td>
+</tr>
+<tr>
+<td><strong>Star switch</strong></td>
+<td><code>placement={name: (leaf_a, leaf_b)}</code>, <code>topology=None</code></td>
+<td><code>SwitchServer</code></td>
+<td>2-role apps</td>
+</tr>
+<tr>
+<td><strong>Multi-hop network</strong></td>
+<td><code>topology=topo</code>, <code>placement={name: (u, v) \| {role: node}}</code></td>
+<td><code>NetworkServer</code></td>
+<td><strong>2-role and multipartite (3-, 4-, 5-role) apps</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="single-link-and-star-switch-runs">Single-link and star-switch runs<a class="headerlink" href="#single-link-and-star-switch-runs" title="Permanent link">&para;</a></h2>
+<pre class="highlight"><code class="language-python">from qnetbench.tenancy import (
+    ExecutionModel,
+    TenantSpec,
+    application_utility,
+    contract_satisfaction,
+    run_tenants,
+)
+from qnetbench.topology import LinkModel
+
+tenants = [
+    TenantSpec("pv", "position_verification", {"rounds": 64}),
+    TenantSpec("qkd", "qkd", {"rounds": 128}),
+]
+
+# Shared single link:
+single = run_tenants(
+    tenants,
+    arbitration="policy:edf",
+    seed=0,
+    link=LinkModel(attempt_latency=1 / 160, link_fidelity=0.99, fidelity_std=0.0),
+    classical_latency=1e-3,
+    coherence_time=0.25,
+    model=ExecutionModel(arrivals="closed_loop"),
+)
+
+# Four-leaf star switch (each leaf has its own link to a swapping hub):
+star_run = run_tenants(
+    tenants,
+    arbitration="policy:edf",
+    seed=0,
+    link=LinkModel(attempt_latency=1 / 160, link_fidelity=0.99, fidelity_std=0.0),
+    classical_latency=1e-3,
+    placement={"pv": ("L1", "L2"), "qkd": ("L2", "L3")},
+    model=ExecutionModel(arrivals="closed_loop"),
+)
+
+for name, trace in star_run.traces.items():
+    print(name, "utility=", round(application_utility(trace), 3),
+          "sat=", round(contract_satisfaction(trace), 3))</code></pre>
+<h2 id="multi-hop-and-multipartite-concurrent-tenancy">Multi-hop and multipartite concurrent tenancy<a class="headerlink" href="#multi-hop-and-multipartite-concurrent-tenancy" title="Permanent link">&para;</a></h2>
+<p>Pass any <a href="../topologies/"><code>Topology</code></a> (<code>chain</code>, <code>ring</code>, <code>grid</code>, <code>dumbbell</code>, or <code>graph</code>)
+together with <code>placement</code>. Two-role tenants may be placed as <code>(u, v)</code> or <code>{role: node}</code>;
+multipartite tenants (<code>conference_key</code>, <code>anonymous_transmission</code>, <code>byzantine_agreement</code>,
+<code>secret_sharing</code>, <code>quantum_digital_signatures</code>, <code>star_switch_routing</code>, etc.) map every
+application role onto a distinct physical node via <code>{role: node}</code>:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.tenancy import ExecutionModel, TenantSpec, application_utility, run_tenants
+from qnetbench.topology import LinkModel, ring
+
+topo = ring(4, link=LinkModel(attempt_latency=1 / 160, link_fidelity=0.99, fidelity_std=0.0))
+
+run = run_tenants(
+    [
+        TenantSpec("ck", "conference_key", {"rounds": 16}),
+        TenantSpec("gate", "distributed_gate", {"reps": 16}),
+        TenantSpec("qkd", "qkd", {"rounds": 32}),
+    ],
+    arbitration="policy:fidelity_aware",
+    seed=0,
+    link=LinkModel(attempt_latency=1 / 160, link_fidelity=0.99, fidelity_std=0.0),
+    classical_latency=1e-3,
+    coherence_time=0.1,
+    model=ExecutionModel(arrivals="closed_loop", aging="held_qubits"),
+    topology=topo,
+    placement={
+        "ck": {"hub": "n0", "leaf1": "n1", "leaf2": "n2", "leaf3": "n3"},
+        "gate": ("n0", "n2"),
+        "qkd": ("n1", "n3"),
+    },
+)
+
+for name, trace in run.traces.items():
+    print(name, round(application_utility(trace), 3))</code></pre>
+<p>When a multipartite tenant's role <code>src</code> requests entanglement with role <code>dst</code>,
+<code>NetworkServer</code> resolves the physical endpoints <code>(placement[tenant][src], placement[tenant][dst])</code>,
+routes and swaps across the shared physical edges alongside all other tenants, composes
+Bell-diagonal states along the path, and applies hub-waiting and held-qubit memory decay.</p>
+<h2 id="controlling-the-execution-model">Controlling the execution model<a class="headerlink" href="#controlling-the-execution-model" title="Permanent link">&para;</a></h2>
+<p><code>ExecutionModel</code> makes every modelling assumption explicit:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Alternatives</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arrivals</code></td>
+<td><code>"paced"</code></td>
+<td><code>"closed_loop"</code></td>
+<td>pace requests against <code>TenantSpec.arrivals</code>, or run closed-loop immediately</td>
+</tr>
+<tr>
+<td><code>aging</code></td>
+<td><code>"held_qubits"</code></td>
+<td><code>"queue_wait"</code>, <code>"none"</code></td>
+<td>physical decoherence on stored qubits, queue-wait fidelity formula, or none</td>
+</tr>
+<tr>
+<td><code>memory_noise</code></td>
+<td><code>"dephasing"</code></td>
+<td><code>"depolarizing"</code></td>
+<td>noise channel applied to held qubits</td>
+</tr>
+<tr>
+<td><code>missed_deadline</code></td>
+<td><code>"serve_late"</code></td>
+<td><code>"drop"</code></td>
+<td>serve late with violation, or drop and deliver a maximally mixed pair</td>
+</tr>
+<tr>
+<td><code>service_unit</code></td>
+<td><code>"pair"</code></td>
+<td><code>"request"</code></td>
+<td>re-arbitrate after every pair, or hold the link for an entire multi-pair batch</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td><code>"on_demand"</code></td>
+<td><code>"ticks"</code>, <code>"free_running"</code></td>
+<td>single-link generation mode (star-switch &amp; multi-hop use <code>"on_demand"</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>AS_QUEUE_MODEL</code> configures <code>ExecutionModel</code> to mirror the queueing model's assumptions
+so you can measure the exact gap between queueing predictions and executed protocols.</p>
+<h2 id="saving-multi-tenant-runs">Saving multi-tenant runs<a class="headerlink" href="#saving-multi-tenant-runs" title="Permanent link">&para;</a></h2>
+<p><code>TenantsRun.write(out_dir)</code> writes one standard JSONL trace per tenant (<code>&lt;name&gt;.jsonl</code>)
+plus a <code>manifest.json</code> recording the topology, placement (tuples and <code>{role: node}</code>
+dicts), policy, link model, execution model, and seed:</p>
+<pre class="highlight"><code class="language-python">from pathlib import Path
+
+run.write(Path("out/ring_experiment"))</code></pre>
+<h2 id="canonical-scheduling-scenarios">Canonical scheduling scenarios<a class="headerlink" href="#canonical-scheduling-scenarios" title="Permanent link">&para;</a></h2>
+<p>To benchmark a policy reproducibly against the built-in baselines across all five
+canonical scenarios (<code>deadline_heavy</code>, <code>fidelity_heavy</code>, <code>verifiers</code>, <code>gates</code>, <code>switch</code>),
+use <code>qnetbench score</code> or <code>qnetbench.scenarios</code>:</p>
+<pre class="highlight"><code class="language-bash">qnetbench score --policy mypkg.sched:MyPolicy --seeds 16</code></pre>
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../reference/tenancy/"><code>run_tenants</code>, <code>TenantSpec</code>, <code>TenantsRun</code>, <code>ExecutionModel</code>, <code>AS_QUEUE_MODEL</code>, <code>contract_satisfaction</code>, <code>application_utility</code></a></li>
+<li><a href="../../reference/scenarios/"><code>qnetbench.scenarios</code></a></li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../contention/" class="btn btn-neutral float-left" title="Contention (queue model)"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../metrics/" class="btn btn-neutral float-right" title="Metrics and reports">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../contention/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../metrics/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
