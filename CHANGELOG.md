@@ -21,7 +21,7 @@ a consumer checks compatibility from the file rather than from this document.
 
 ---
 
-## [1.2.0] — Unreleased
+## [1.2.0] — 2026-12-18
 
 Contracts are unchanged (API and trace schema 0.3.0).
 
