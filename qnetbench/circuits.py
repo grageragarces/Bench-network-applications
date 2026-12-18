@@ -52,6 +52,20 @@ class Circuit:
     ops: list[Op] = field(default_factory=list)
     name: str = "circuit"
 
+    def __post_init__(self) -> None:
+        if self.n_qubits < 0:
+            raise ValueError(f"n_qubits must be >= 0, got {self.n_qubits}")
+        if len(self.partition) != self.n_qubits:
+            raise ValueError(
+                f"partition length ({len(self.partition)}) must equal n_qubits ({self.n_qubits})"
+            )
+        for op in self.ops:
+            for q in op.qubits:
+                if not (0 <= q < self.n_qubits):
+                    raise ValueError(
+                        f"op {op.gate}{op.qubits} references qubit {q} outside [0, {self.n_qubits})"
+                    )
+
     def is_nonlocal(self, op: Op) -> bool:
         """True if `op` is a two-qubit gate whose qubits live on different nodes."""
         return len(op.qubits) == 2 and self.partition[op.qubits[0]] != self.partition[op.qubits[1]]
@@ -87,8 +101,14 @@ def _interleaved(n: int) -> tuple[int, ...]:
     return tuple(q % 2 for q in range(n))
 
 
+def _check_n_qubits(n: int, family: str) -> None:
+    if n < 1:
+        raise ValueError(f"{family} requires at least 1 qubit, got {n}")
+
+
 def ghz(n: int = 4) -> Circuit:
     """GHZ preparation (H + CNOT chain) mirrored back to |0…0>."""
+    _check_n_qubits(n, "ghz")
     fwd = [Op("H", (0,))] + [Op("CNOT", (i, i + 1)) for i in range(n - 1)]
     return Circuit(n, _interleaved(n), mirror(fwd), name=f"ghz{n}")
 
@@ -107,6 +127,7 @@ def _cphase(control: int, target: int, theta: float) -> list[Op]:
 
 def qft(n: int = 4) -> Circuit:
     """Quantum Fourier transform (H + controlled phases) mirrored back to |0…0>."""
+    _check_n_qubits(n, "qft")
     fwd: list[Op] = []
     for i in range(n):
         fwd.append(Op("H", (i,)))
@@ -117,6 +138,9 @@ def qft(n: int = 4) -> Circuit:
 
 def random_circuit(n: int = 4, depth: int = 6, seed: int = 0) -> Circuit:
     """A random invertible circuit mirrored back to |0…0>."""
+    _check_n_qubits(n, "random_circuit")
+    if depth < 0:
+        raise ValueError(f"depth must be >= 0, got {depth}")
     rng = np.random.default_rng(seed)
     fwd: list[Op] = []
     for _ in range(depth):
@@ -133,6 +157,7 @@ def random_circuit(n: int = 4, depth: int = 6, seed: int = 0) -> Circuit:
 
 def graph_state(n: int = 4) -> Circuit:
     """A ring graph state (H on all + CZ on nearest neighbours) mirrored to |0…0>."""
+    _check_n_qubits(n, "graph_state")
     fwd = [Op("H", (q,)) for q in range(n)]
     fwd += [Op("CZ", (i, i + 1)) for i in range(n - 1)]
     if n > 2:
@@ -142,6 +167,7 @@ def graph_state(n: int = 4) -> Circuit:
 
 def iqp(n: int = 4, seed: int = 0) -> Circuit:
     """An instantaneous-quantum-polynomial circuit (H · diagonal · H) mirrored to |0…0>."""
+    _check_n_qubits(n, "iqp")
     rng = np.random.default_rng(seed)
     diag: list[Op] = []
     for q in range(n):
@@ -153,6 +179,9 @@ def iqp(n: int = 4, seed: int = 0) -> Circuit:
 
 def hea(n: int = 4, depth: int = 3, seed: int = 0) -> Circuit:
     """A hardware-efficient ansatz (RY rotations + CNOT entangling layers) mirrored to |0…0>."""
+    _check_n_qubits(n, "hea")
+    if depth < 0:
+        raise ValueError(f"depth must be >= 0, got {depth}")
     rng = np.random.default_rng(seed)
     fwd: list[Op] = []
     for _ in range(depth):

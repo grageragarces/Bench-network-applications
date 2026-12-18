@@ -234,7 +234,14 @@ class StabilizerRegister:
         self._sim.h(sa)
         self._sim.cnot(sa, sb)
         if weights is not None:
-            k = int(self._rng.choice(4, p=np.asarray(weights) / sum(weights)))
+            arr = np.asarray(weights, dtype=float)
+            total = float(arr.sum())
+            if arr.shape != (4,) or not np.all(np.isfinite(arr)) or np.any(arr < 0.0) or total <= 0:
+                raise ValueError(
+                    "Bell weights must be 4 finite non-negative numbers with positive sum, "
+                    f"got {weights!r}"
+                )
+            k = int(self._rng.choice(4, p=arr / total))
             if k == 1:
                 self._sim.x(sb)
             elif k == 2:

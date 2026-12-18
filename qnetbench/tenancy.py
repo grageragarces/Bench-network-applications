@@ -385,6 +385,14 @@ def run_tenants(
     Each entanglement request routes between the physical nodes assigned to its `(src, dst)`
     roles.
     """
+    if math.isnan(coherence_time) or coherence_time <= 0.0:
+        raise ValueError(f"coherence_time must be > 0 (or inf), got {coherence_time!r}")
+    if classical_latency is not None and (
+        not math.isfinite(classical_latency) or classical_latency < 0.0
+    ):
+        raise ValueError(
+            f"classical_latency must be finite and >= 0, got {classical_latency!r}"
+        )
     model = model or ExecutionModel()
     link = link or LinkModel()
     apps = _check_scope(tenants, allow_multipartite=topology is not None)
