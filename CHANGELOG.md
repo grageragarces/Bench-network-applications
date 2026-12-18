@@ -21,6 +21,62 @@ a consumer checks compatibility from the file rather than from this document.
 
 ---
 
+## [1.2.0] — Unreleased
+
+Contracts are unchanged (API and trace schema 0.3.0).
+
+### Added
+
+- **Optional Stim Clifford/stabilizer backend (`qnetbench[stim]`, `--backend stabilizer`):**
+  Extracts a `StateRegister` protocol from `Register` and adds `StabilizerRegister` /
+  `StabilizerBackend` backed by `stim.TableauSimulator` with automatic qubit-slot recycling,
+  full Clifford gate support (including `RX`/`RY`/`RZ` multiples of $\pi/2$), link noise shapes,
+  pair aging, and held-qubit memory decay. Scales Clifford DQC (`DQC(ghz(64))`,
+  `DQC(graph_state(64))`) to milliseconds and supports 512+ qubits.
+- **Multi-hop topologies and routing policy seam:**
+  Adds `chain`, `ring`, `grid`, `dumbbell`, and heterogeneous `graph` builders plus
+  `shortest_path` and iterative-deepening `all_simple_paths` on `Topology`; adds `NetworkServer`
+  ($k$-hop Bell-diagonal entanglement swapping with hub waiting decay and classical swap
+  announcement latency); adds optional `route()` and `select()` hooks on `Policy` with built-in
+  `shortest_path` (`ShortestPathRouting`), `fidelity_aware` (`FidelityAwareRouting`), and
+  `max_matching` (`MaxEdgeDisjointRouting`).
+- **Multipartite concurrent tenancy:**
+  Generalizes `NetworkServer` and `run_tenants(..., topology=..., placement=...)` to accept
+  `{role: node}` mappings for 3-, 4-, and 5-party tenants alongside 2-party tenants, routing
+  each request between the physical nodes of its `(src, dst)` roles.
+- **Canonical scenario scoring CLI (`qnetbench score` & `qnetbench.scenarios`):**
+  Evaluates built-in or external (`module.path:Object`) policies on the five canonical
+  multi-tenant scenarios (`deadline_heavy`, `fidelity_heavy`, `verifiers`, `gates`, `switch`);
+  also adds `--link-noise` on `qnetbench run` and `scenarios:` in `qnetbench list`.
+- **Four new contributed benchmarks (catalog expanded to 72 entries):**
+  - `distributed_syndrome`: 2-QPU `[[4,2,2]]` weight-4 boundary stabilizer extraction (DQEC).
+  - `mdi_qkd`: 3-party convergent multi-sender `qsend` into an untrusted BSM relay (`charlie`).
+  - `quantum_money`: 3-party Wiesner conjugate-coding tokens with explicit `hold_time` storage.
+  - `quantum_digital_signatures`: 3-party QDS breaking the classical-coupling ceiling (`5.50 msg/pair`).
+- **CI:** Added independent `test-sequence` and `test-stabilizer` jobs to GitHub Actions.
+- **Docs:** Switched MkDocs site to the ReadTheDocs (`readthedocs`) sidebar template with MathJax
+  support and added a dedicated Concurrent & Multipartite Tenancy guide and `qnetbench.scenarios`
+  API reference.
+
+### Changed
+
+- **Vectorized `Register.cnot`, `Register.cz`, and `Register.measure`** using NumPy axis slicing,
+  giving 5–7× speedups on 10-qubit statevector benchmarks with bit-for-bit identical traces.
+
+### Fixed
+
+- `bb84` now logs the actual measured bit (`bit`) in `Measurement` events instead of hardcoded `0`
+  (with `traces/bb84.jsonl` and `traces/manifest.json` updated).
+- Multi-hop `NetworkServer` batch causality for `n >= 2` across concurrent paths, Bell-diagonal
+  noise-shape preservation across `SwitchServer` and `NetworkServer`, strict `validate_policy_order`
+  across all servers and `contention.simulate`, and bounded path enumeration for large grids.
+- Input validation hardening: widened `DQC` classical tally encoding for circuits with `>= 256`
+  qubits per node, validated `LinkModel` fields (preventing infinite loops on `NaN` latency),
+  rejected non-finite `Engine` delays / `quantum_money` `hold_time` / invalid `pair_age` and
+  `coherence_time` / invalid Bell weights, and enforced `n >= 1` in circuit builders.
+
+---
+
 ## [1.1.2] — 2026-11-18
 
 The package is unchanged from 1.1.0. Every script in `scripts/paper/` now reproduces its committed data byte for
