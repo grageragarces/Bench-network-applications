@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -78,6 +78,49 @@ class _Memory:
     rng: np.random.Generator
     last: dict[int, float] = field(default_factory=dict)  # when each qubit was last settled
     owner: dict[int, str] = field(default_factory=dict)  # which node holds each qubit
+
+
+class StateRegister(Protocol):
+    """Minimal quantum-register surface used by `ReferenceBackend`."""
+
+    @property
+    def n(self) -> int: ...
+
+    def enable_memory(
+        self,
+        clock: Callable[[], float],
+        coherence_time: float,
+        noise: MemoryNoise,
+        rng: np.random.Generator,
+    ) -> None: ...
+
+    def stamp(self, qid: int, when: float, node: str) -> None: ...
+
+    def reassign(self, qid: int, node: str) -> None: ...
+
+    def pause(self, node: str, duration: float) -> None: ...
+
+    def aged_fidelity(self, fidelity: float, age: float) -> float: ...
+
+    def settle(self, qid: int) -> None: ...
+
+    def alloc(self) -> int: ...
+
+    def apply_gate(self, qid: int, name: str, params: tuple[float, ...] = ()) -> None: ...
+
+    def cnot(self, control: int, target: int) -> None: ...
+
+    def cz(self, control: int, target: int) -> None: ...
+
+    def measure(self, qid: int, basis: str = "Z") -> int: ...
+
+    def free(self, qid: int) -> None: ...
+
+    def depolarize(self, qid: int, fidelity: float) -> None: ...
+
+    def make_bell_pair(
+        self, fidelity: float, weights: tuple[float, float, float, float] | None = None
+    ) -> tuple[int, int]: ...
 
 
 class Register:
@@ -172,6 +215,9 @@ class Register:
         self._ids.append(qid)
         self._state = np.kron(self._state, np.array([1, 0], dtype=complex))
         return qid
+
+    def apply_gate(self, qid: int, name: str, params: tuple[float, ...] = ()) -> None:
+        self.apply_1q(qid, gate_matrix(name, params))
 
     def apply_1q(self, qid: int, matrix: NDArray[np.complex128]) -> None:
         pos, n = self._pos(qid), self.n

@@ -33,7 +33,7 @@ from qnetbench.api.types import (
 )
 from qnetbench.backends.reference.engine import Engine, Process
 from qnetbench.backends.reference.link import BellWeights, LinkRequest, LinkServer, RequestServer
-from qnetbench.backends.reference.qstate import MemoryNoise, Register, gate_matrix
+from qnetbench.backends.reference.qstate import MemoryNoise, Register, StateRegister
 from qnetbench.policies.base import Policy
 from qnetbench.topology import Topology
 from qnetbench.trace.events import (
@@ -121,13 +121,13 @@ def _merge_demands(a: Demand, b: Demand) -> Demand:
 
 
 class _Qubit:
-    def __init__(self, register: Register, qid: int) -> None:
+    def __init__(self, register: StateRegister, qid: int) -> None:
         self._reg = register
         self._qid = qid
 
     def apply(self, gate: Gate, *params: float) -> None:
         self._reg.settle(self._qid)
-        self._reg.apply_1q(self._qid, gate_matrix(gate.value, params))
+        self._reg.apply_gate(self._qid, gate.value, params)
 
     def cnot(self, target: Qubit) -> None:
         assert isinstance(target, _Qubit)
@@ -321,7 +321,7 @@ class ReferenceBackend:
         # which is what Goal G4 asserts.
         phys_seed, register_seed = seq.spawn(2)
         self._phys_rng = np.random.default_rng(phys_seed)
-        self.register = Register(np.random.default_rng(register_seed))
+        self.register: StateRegister = self._make_register(np.random.default_rng(register_seed))
         self._channels: dict[tuple[NodeId, NodeId], _ClassicalChannel] = {}
         # Single-qubit transmission rendezvous (qsend blocks until qrecv), one
         # sender/receiver in flight per directed edge — keeps the register small.
@@ -341,6 +341,10 @@ class ReferenceBackend:
         self._started: tuple[Application, dict[Role, NodeId]] | None = None
         self._outcomes: dict[Role, AppOutcome] = {}
         self._finished_at: SimTime = 0.0
+
+    def _make_register(self, rng: np.random.Generator) -> StateRegister:
+        """Build the quantum register for this backend (overridden by stabilizer)."""
+        return Register(rng)
 
     def enable_memory(self, coherence_time: float, noise: MemoryNoise) -> None:
         """Make qubits decay while they are held. Off by default."""

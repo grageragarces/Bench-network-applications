@@ -62,7 +62,7 @@ def run_once(
     """Execute one run and return its trace as a list of events.
 
     `pair_age`/`coherence_time` model staleness (used by characterization); they
-    are only supported on the reference backend.
+    are supported on the reference and stabilizer backends.
 
     `demand_override` replaces contract fields on every entanglement request, which
     is how to vary a contract without editing the application. Applications that use
@@ -99,6 +99,29 @@ def run_once(
         )
         ref.demand_override = override
         return ref.run(app, cfg or {}, roles_to_nodes)
+
+    if backend == "stabilizer":
+        if options:
+            raise ValueError(
+                f"the stabilizer backend takes no supply options, got {sorted(options)}"
+            )
+        try:
+            from qnetbench.backends.stabilizer import StabilizerBackend
+        except ImportError as exc:  # pragma: no cover - depends on optional extra
+            raise RuntimeError(
+                "the 'stabilizer' backend needs the optional Stim dependency; "
+                "install it with: pip install qnetbench[stim]"
+            ) from exc
+        stab = StabilizerBackend(
+            topo,
+            seed=seed,
+            arbitration=arb_label,
+            policy=policy,  # type: ignore[arg-type]
+            pair_age=pair_age,
+            coherence_time=coherence_time,
+        )
+        stab.demand_override = override
+        return stab.run(app, cfg or {}, roles_to_nodes)
 
     if (pair_age, coherence_time) != (0.0, math.inf):
         raise NotImplementedError(
@@ -143,5 +166,6 @@ def run_once(
         return nsq.run(app, cfg or {}, roles_to_nodes)
 
     raise NotImplementedError(
-        f"unknown backend {backend!r}; available: 'reference', 'sequence', 'netsquid'."
+        f"unknown backend {backend!r}; available: "
+        "'reference', 'stabilizer', 'sequence', 'netsquid'."
     )
