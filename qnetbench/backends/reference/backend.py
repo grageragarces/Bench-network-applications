@@ -269,6 +269,8 @@ class _HostImpl:
         return self._backend.now()
 
     def sleep(self, duration: Duration) -> None:
+        if not math.isfinite(duration) or duration < 0.0:
+            raise ValueError(f"sleep duration must be finite and >= 0, got {duration!r}")
         self._backend.engine.wait(duration)
 
     def record_measurement(self, basis: Basis, result: int) -> None:
@@ -290,6 +292,10 @@ class ReferenceBackend:
         coherence_time: float = math.inf,
         engine: Engine | None = None,
     ) -> None:
+        if not math.isfinite(pair_age) or pair_age < 0.0:
+            raise ValueError(f"pair_age must be finite and >= 0, got {pair_age!r}")
+        if math.isnan(coherence_time) or coherence_time <= 0.0:
+            raise ValueError(f"coherence_time must be > 0 (or inf), got {coherence_time!r}")
         self.topology = topology
         self.seed = seed
         self.arbitration = arbitration
@@ -348,6 +354,8 @@ class ReferenceBackend:
 
     def enable_memory(self, coherence_time: float, noise: MemoryNoise) -> None:
         """Make qubits decay while they are held. Off by default."""
+        if math.isnan(coherence_time) or coherence_time <= 0.0:
+            raise ValueError(f"coherence_time must be > 0 (or inf), got {coherence_time!r}")
         self.register.enable_memory(
             self.now, coherence_time, noise, np.random.default_rng(self._memory_seed)
         )

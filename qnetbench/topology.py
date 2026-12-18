@@ -7,6 +7,7 @@ deterministic path-finding helpers used by multi-hop routers and `NetworkServer`
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
@@ -29,6 +30,22 @@ class LinkModel:
     # "depolarizing" spreads it over the three other Bell states (a Werner pair),
     # "dephasing" puts it all on Φ-, and "bit_flip" all on Ψ+.
     noise: LinkNoise = "depolarizing"
+
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.attempt_latency) or self.attempt_latency < 0.0:
+            raise ValueError(
+                f"attempt_latency must be finite and >= 0, got {self.attempt_latency!r}"
+            )
+        if not math.isfinite(self.link_fidelity) or not (0.0 <= self.link_fidelity <= 1.0):
+            raise ValueError(
+                f"link_fidelity must be finite in [0, 1], got {self.link_fidelity!r}"
+            )
+        if not math.isfinite(self.fidelity_std) or self.fidelity_std < 0.0:
+            raise ValueError(f"fidelity_std must be finite and >= 0, got {self.fidelity_std!r}")
+        if self.noise not in ("depolarizing", "dephasing", "bit_flip"):
+            raise ValueError(
+                f"noise must be 'depolarizing', 'dephasing', or 'bit_flip', got {self.noise!r}"
+            )
 
 
 @dataclass(frozen=True)

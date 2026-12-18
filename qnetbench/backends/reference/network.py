@@ -62,6 +62,10 @@ class NetworkServer:
         normalized: dict[str, tuple[NodeId, NodeId] | dict[Role, NodeId]] = {}
         for tenant, entry in placement.items():
             if isinstance(entry, tuple):
+                if len(entry) != 2:
+                    raise ValueError(
+                        f"tenant {tenant!r} tuple placement must have 2 nodes, got {entry!r}"
+                    )
                 u, v = entry
                 if u == v:
                     raise ValueError(

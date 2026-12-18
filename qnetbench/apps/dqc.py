@@ -14,6 +14,8 @@ qubits measured 0, which degrades as teleported-gate fidelity drops.
 
 from __future__ import annotations
 
+import struct
+
 from qnetbench.api import AppOutcome, Basis, Demand, Gate, Host, Qubit, Role
 from qnetbench.apps.telegate import telegate_control, telegate_target
 from qnetbench.circuits import Circuit, Op
@@ -55,8 +57,14 @@ class DQC:
         total = len(qubits)
 
         # Reconcile the two halves for a global success measure.
-        cls.send(bytes([zeros, total]))
-        their_zeros, their_total = cls.recv()[:2]
+        # Keep the 2-byte encoding for circuits under 256 qubits so published traces stay
+        # byte-identical, and widen to two uint32s for larger circuits (e.g. StabilizerBackend).
+        if circuit.n_qubits < 256:
+            cls.send(bytes([zeros, total]))
+            their_zeros, their_total = cls.recv()[:2]
+        else:
+            cls.send(struct.pack("!II", zeros, total))
+            their_zeros, their_total = struct.unpack("!II", cls.recv()[:8])
         all_zeros, all_total = zeros + their_zeros, total + their_total
         return AppOutcome(
             role=role,

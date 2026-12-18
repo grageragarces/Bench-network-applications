@@ -19,6 +19,8 @@ tokens accepted (1.0 noiselessly; degrades with both channel fidelity and `hold_
 
 from __future__ import annotations
 
+import math
+
 from qnetbench.api import AppOutcome, Basis, Gate, Host, Qubit, Role
 from qnetbench.apps.util import cfg_int
 
@@ -27,8 +29,8 @@ def _cfg_float(cfg: dict[str, object], key: str, default: float) -> float:
     raw = cfg.get(key, default)
     if isinstance(raw, (int, float)) and not isinstance(raw, bool):
         val = float(raw)
-        if val < 0.0:
-            raise ValueError(f"{key} must be non-negative, got {val}")
+        if not math.isfinite(val) or val < 0.0:
+            raise ValueError(f"{key} must be finite and non-negative, got {val}")
         return val
     raise ValueError(f"{key} must be a non-negative number, got {raw!r}")
 
