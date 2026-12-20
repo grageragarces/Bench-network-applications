@@ -88,6 +88,7 @@ corpus. Promoting one to the core is a move into `_CORE` and a corpus regenerati
 | `mdi_qkd` | 3-party measurement-device-independent QKD (`alice` and `bob` transmit BB84 states into untrusted BSM relay `charlie`) | **convergent multi-sender `qsend`** (`scores=False` on untrusted `charlie`), relay classical broadcast, and steep QBER collapse |
 | `quantum_money` | 3-party Wiesner conjugate-coding tokens (`bank` → `holder` → `verifier`) with explicit `hold_time` | **intentional long-lived quantum memory storage** (`host.sleep(hold_time)`) plus two-hop single-qubit transmission (`qsend`), directly probing held-qubit decoherence |
 | `quantum_digital_signatures` | 3-party quantum digital signatures (`signer`, `recipient`, `forwarder`) | **extreme classical-communication coupling** (5.50 msgs/pair, 10.50 B/pair) across multi-phase signature verification and forwarding |
+| `streaming_qkd` | open-loop time-windowed E91/BBM92 QKD over a fixed simulated `duration_s` (with optional `target_rate_hz` pacing) | **steady-state time-windowed demand** eliminating early-finishing bias in multi-tenant contention; fidelity-thresholded (collapses above 11% QBER) |
 
 `tie_audit` is a verified protocol whose classical traffic runs one way. Alice holds
 a sign per slot, Bob a matching of the slots, and Bob wants the fraction `f` of
@@ -173,6 +174,12 @@ directly probing held-qubit memory decay independent of link queueing.
 `quantum_digital_signatures` models 3-party QDS (`signer`, `recipient`, `forwarder`) over
 EPR pairs with multi-phase classical verification and forwarding exchanges, reaching
 5.50 classical messages/pair (10.50 bytes/pair) — the highest classical coupling in the suite.
+
+`streaming_qkd` runs entanglement-based QKD continuously over a fixed simulated window
+`duration_s` (default `0.25` s, with optional `target_rate_hz` pacing and `max_rounds` cap)
+before reconciling bases and estimating QBER. In `run_tenants`, co-running tenants with the
+same `duration_s` stay active across the entire window, eliminating early-finishing load
+shifts; `payload` reports both `rounds` and steady-state `key_rate_hz`.
 
 ## The generated catalog
 
