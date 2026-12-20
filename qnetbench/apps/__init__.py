@@ -41,6 +41,7 @@ from qnetbench.apps.secret_sharing import SecretSharing
 from qnetbench.apps.shared_randomness import SharedRandomness
 from qnetbench.apps.six_state import SixState
 from qnetbench.apps.star_switch_routing import StarSwitchRouting
+from qnetbench.apps.streaming_qkd import StreamingQKD
 from qnetbench.apps.swap import EntanglementSwap
 from qnetbench.apps.teleport import Teleportation
 from qnetbench.apps.threshold_secret_sharing import ThresholdSecretSharing
@@ -93,6 +94,7 @@ _CONTRIBUTED: tuple[Application, ...] = (
     MDIQKD(),
     QuantumMoney(),
     QuantumDigitalSignatures(),
+    StreamingQKD(),
 )
 
 _CIRCUIT_FAMILIES = {
