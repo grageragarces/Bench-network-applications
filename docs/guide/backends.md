@@ -6,16 +6,18 @@ choose it per run; optional dependencies are imported lazily, so the core instal
 needs none of them.
 
 ```bash
-qnetbench run qkd --backend reference    # pure Python statevector, always available
+qnetbench run qkd --backend reference         # pure Python statevector, always available
 qnetbench run dqc_ghz10 --backend stabilizer  # Stim Clifford backend (qnetbench[stim])
-qnetbench run qkd --backend sequence     # entanglement supplied by SeQUeNCe
-qnetbench run qkd --backend netsquid     # entanglement supplied by NetSquid
+qnetbench run distributed_gate --backend tracefile --trace-file docs/examples/nv_link_supply.jsonl --trace-loop
+qnetbench run qkd --backend sequence          # entanglement supplied by SeQUeNCe
+qnetbench run qkd --backend netsquid          # entanglement supplied by NetSquid
 ```
 
 | Backend | Install | Notes |
 |---|---|---|
 | `reference` | included | pure Python $O(2^n)$ statevector; supports all apps, link noise shapes, and pair aging |
 | `stabilizer` | `pip install "qnetbench[stim]"` | Stim $O(n^2)$ Clifford tableau; supports pair aging & link noise; scales Clifford DQC/DQEC to 64–512+ qubits |
+| `tracefile` | included | dependency-free replay of JSONL/CSV external simulator or hardware entanglement logs |
 | `sequence` | `pip install "qnetbench[sequence]"` | SeQUeNCe physical supply; requires **numpy ≥ 2.3.5** |
 | `netsquid` | register at [netsquid.org](https://netsquid.org), then `pip install --extra-index-url https://pypi.netsquid.org "qnetbench[netsquid]"` | NetSquid physical supply; requires **numpy < 2** |
 
@@ -105,6 +107,37 @@ print(report.app_utility, report.n_delivered)
   at angles not an integer multiple of $\pi/2$, as in `chsh`, `clock_sync`, `bqc`,
   `teleportation`, `dqc_qft*`) raises a clear `ValueError` rather than silently
   approximating.
+
+## `tracefile` (external & hardware link logs)
+
+`TraceFileBackend` replays recorded entanglement deliveries from JSONL or CSV files
+through `ReplayBackend` with zero extra dependencies — letting you benchmark any
+application against hardware logs or external simulators (QuISP, NetQASM, Aliro, etc.)
+without writing a custom backend subclass.
+
+Each JSONL line (or CSV row) provides either `dt` (inter-arrival seconds) or `t`
+(monotonically non-decreasing delivery timestamp) plus `fidelity` (or
+`actual_fidelity`). Native qnetbench traces are accepted directly (`ent_delivered`
+events are extracted automatically). Optional `edge` (`["u", "v"]` / `"u-v"`) or
+`src`/`dst` fields route records to specific topology edges, and optional 4-element
+`weights` (`w_phi_plus..w_psi_minus` in CSV) preserves Bell-diagonal noise shapes.
+
+```bash
+qnetbench run distributed_gate --backend tracefile \
+    --trace-file docs/examples/nv_link_supply.jsonl --trace-loop
+```
+
+```python
+from qnetbench.harness import run_once
+
+events = run_once(
+    "qkd",
+    backend="tracefile",
+    supply_options={"trace_path": "docs/examples/nv_link_supply.jsonl", "loop": True},
+)
+```
+
+`tracefile` also works as `supply="tracefile"` in `run_tenants(...)`.
 
 ## `sequence` and `netsquid`
 

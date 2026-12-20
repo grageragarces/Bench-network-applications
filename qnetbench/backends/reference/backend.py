@@ -347,6 +347,7 @@ class ReferenceBackend:
         self._started: tuple[Application, dict[Role, NodeId]] | None = None
         self._outcomes: dict[Role, AppOutcome] = {}
         self._finished_at: SimTime = 0.0
+        self._last_sampled_weights: list[BellWeights] | None = None
 
     def _make_register(self, rng: np.random.Generator) -> StateRegister:
         """Build the quantum register for this backend (overridden by stabilizer)."""
@@ -513,6 +514,9 @@ class ReferenceBackend:
         ) -> None:
             weights = req.next_weights
             req.next_weights = None
+            if weights is None and self._last_sampled_weights is not None:
+                weights = self._last_sampled_weights
+                self._last_sampled_weights = None
             age = waited if self.queue_wait_aging else stored
             self._deliver(
                 transfer, link_latency, sampled, self.pair_age + age, last, stored, weights

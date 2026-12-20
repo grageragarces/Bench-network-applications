@@ -51,6 +51,13 @@ returning the delivered-pair stream for an edge.
       heading_level: 3
       members: [StabilizerRegister]
 
+## Trace-file replay
+
+::: qnetbench.backends.tracefile
+    options:
+      heading_level: 3
+      members: [TraceFileBackend, load_supply]
+
 ## SeQUeNCe
 
 ::: qnetbench.backends.sequence.backend
