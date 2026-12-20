@@ -463,6 +463,11 @@ corpus. Promoting one to the core is a move into <code>_CORE</code> and a corpus
 <td>3-party quantum digital signatures (<code>signer</code>, <code>recipient</code>, <code>forwarder</code>)</td>
 <td><strong>extreme classical-communication coupling</strong> (5.50 msgs/pair, 10.50 B/pair) across multi-phase signature verification and forwarding</td>
 </tr>
+<tr>
+<td><code>streaming_qkd</code></td>
+<td>open-loop time-windowed E91/BBM92 QKD over a fixed simulated <code>duration_s</code> (with optional <code>target_rate_hz</code> pacing)</td>
+<td><strong>steady-state time-windowed demand</strong> eliminating early-finishing bias in multi-tenant contention; fidelity-thresholded (collapses above 11% QBER)</td>
+</tr>
 </tbody>
 </table>
 <p><code>tie_audit</code> is a verified protocol whose classical traffic runs one way. Alice holds
@@ -528,6 +533,11 @@ directly probing held-qubit memory decay independent of link queueing.</p>
 <p><code>quantum_digital_signatures</code> models 3-party QDS (<code>signer</code>, <code>recipient</code>, <code>forwarder</code>) over
 EPR pairs with multi-phase classical verification and forwarding exchanges, reaching
 5.50 classical messages/pair (10.50 bytes/pair) — the highest classical coupling in the suite.</p>
+<p><code>streaming_qkd</code> runs entanglement-based QKD continuously over a fixed simulated window
+<code>duration_s</code> (default <code>0.25</code> s, with optional <code>target_rate_hz</code> pacing and <code>max_rounds</code> cap)
+before reconciling bases and estimating QBER. In <code>run_tenants</code>, co-running tenants with the
+same <code>duration_s</code> stay active across the entire window, eliminating early-finishing load
+shifts; <code>payload</code> reports both <code>rounds</code> and steady-state <code>key_rate_hz</code>.</p>
 <h2 id="the-generated-catalog">The generated catalog<a class="headerlink" href="#the-generated-catalog" title="Permanent link">&para;</a></h2>
 <p>The 39 generated entries are <code>DQC</code> over the built-in circuit families at sizes 4–10:</p>
 <pre class="highlight"><code class="language-text">dqc_ghz4 … dqc_ghz10          dqc_qft4 … dqc_qft10
