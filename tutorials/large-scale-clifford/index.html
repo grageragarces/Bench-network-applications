@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/tutorials/large-scale-clifford/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Large-scale Clifford DQC & DQEC (Stim) - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Large-scale Clifford DQC \u0026 DQEC (Stim)";
+        var mkdocs_page_input_path = "tutorials/large-scale-clifford.md";
+        var mkdocs_page_url = "/Bench-network-applications/tutorials/large-scale-clifford/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/tenancy/">Concurrent & multipartite tenancy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/circuits/">Circuits</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tutorials</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../distributed-circuits/">Load any distributed circuit</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../custom-policy-and-routing/">Custom policies & multi-hop routing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../multipartite-tenancy/">Multipartite & open-loop tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../hardware-trace-replay/">Hardware & simulator trace replay</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Large-scale Clifford DQC & DQEC (Stim)</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-install-qnetbenchstim">1. Install qnetbench[stim]</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-scale-dqc-to-64-128-and-512-qubits-in-milliseconds">2. Scale DQC to 64, 128, and 512 qubits in milliseconds</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-sweep-link-noise-shapes-and-staleness-on-dqec-and-purification">3. Sweep link noise shapes and staleness on DQEC and purification</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-handling-non-clifford-circuits-cleanly">4. Handling non-Clifford circuits cleanly</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#next">Next</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/scenarios/">qnetbench.scenarios</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/tenancy/">qnetbench.tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Tutorials</li>
+      <li class="breadcrumb-item active">Large-scale Clifford DQC & DQEC (Stim)</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/tutorials/large-scale-clifford.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="tutorial-scale-clifford-dqc-dqec-to-64512-qubits-with-stim">Tutorial: Scale Clifford DQC &amp; DQEC to 64–512+ qubits with Stim<a class="headerlink" href="#tutorial-scale-clifford-dqc-dqec-to-64512-qubits-with-stim" title="Permanent link">&para;</a></h1>
+<p>The default <code>reference</code> backend uses an exact <span class="arithmatex">\(O(2^n)\)</span> NumPy statevector register,
+which supports arbitrary non-Clifford gates (<code>T</code>, <code>QFT</code>, <code>HEA</code>, <code>CHSH</code>, <code>BQC</code>) up to
+roughly 10–14 simultaneous live qubits. For large-scale Clifford workloads —
+distributed GHZ/graph-state circuits, distributed QEC syndrome extraction,
+multipartite GHZ protocols, QKD, and nested DEJMPS purification — install the optional
+<code>stim</code> extra to swap in the <span class="arithmatex">\(O(n^2)\)</span> <code>StabilizerBackend</code>.</p>
+<h2 id="1-install-qnetbenchstim">1. Install <code>qnetbench[stim]</code><a class="headerlink" href="#1-install-qnetbenchstim" title="Permanent link">&para;</a></h2>
+<p><code>stim</code> has no numpy conflict with the core suite or SeQUeNCe:</p>
+<pre class="highlight"><code class="language-bash">pip install "qnetbench[stim]"</code></pre>
+<p>Try it immediately from the CLI on any Clifford benchmark:</p>
+<pre class="highlight"><code class="language-bash">qnetbench run dqc_ghz10 --backend stabilizer
+qnetbench run distributed_syndrome --backend stabilizer --link-noise dephasing
+qnetbench run nested_purification --backend stabilizer</code></pre>
+<h2 id="2-scale-dqc-to-64-128-and-512-qubits-in-milliseconds">2. Scale DQC to 64, 128, and 512 qubits in milliseconds<a class="headerlink" href="#2-scale-dqc-to-64-128-and-512-qubits-in-milliseconds" title="Permanent link">&para;</a></h2>
+<p>Build large mirror Clifford circuits with <code>qnetbench.circuits</code> (<code>ghz(n)</code> or
+<code>graph_state(n)</code>), register them with <code>register_app</code>, and execute on
+<code>backend="stabilizer"</code>:</p>
+<pre class="highlight"><code class="language-python">import time
+
+from qnetbench.apps import DQC, register_app
+from qnetbench.circuits import ghz, graph_state
+from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report
+from qnetbench.topology import LinkModel, line2
+
+perfect = line2(link=LinkModel(attempt_latency=1e-3, link_fidelity=1.0, fidelity_std=0.0))
+
+for label, circuit in [
+    ("ghz64", ghz(64)),
+    ("graph64", graph_state(64)),
+    ("ghz128", ghz(128)),
+    ("ghz512", ghz(512)),
+]:
+    name = register_app(DQC(circuit), replace=True)
+    t0 = time.perf_counter()
+    rep = compute_report(run_once(name, seed=0, backend="stabilizer", topology=perfect))
+    dt_ms = (time.perf_counter() - t0) * 1000.0
+    print(f"{label:8s} pairs={rep.n_delivered:4d}  utility={rep.app_utility:.3f}  time={dt_ms:6.1f} ms")</code></pre>
+<p>Because <code>StabilizerRegister</code> recycles Stim tableau slots whenever qubits are measured
+or freed, long sequential Clifford runs stay bounded in memory while keeping exact
+quantum correlations.</p>
+<h2 id="3-sweep-link-noise-shapes-and-staleness-on-dqec-and-purification">3. Sweep link noise shapes and staleness on DQEC and purification<a class="headerlink" href="#3-sweep-link-noise-shapes-and-staleness-on-dqec-and-purification" title="Permanent link">&para;</a></h2>
+<p><code>StabilizerBackend</code> inherits <code>ReferenceBackend</code>'s timing, Bell-diagonal link noise
+(<code>depolarizing</code>, <code>dephasing</code>, <code>bit_flip</code>), staleness (<code>pair_age</code> / <code>coherence_time</code>),
+and held-qubit memory models:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report
+from qnetbench.topology import LinkModel, line2
+
+for noise in ("depolarizing", "dephasing", "bit_flip"):
+    topo = line2(link=LinkModel(1e-3, link_fidelity=0.90, fidelity_std=0.0, noise=noise))
+    rep_syn = compute_report(run_once("distributed_syndrome", seed=0, backend="stabilizer", topology=topo))
+    rep_pur = compute_report(run_once("nested_purification", seed=0, backend="stabilizer", topology=topo))
+    print(f"{noise:13s} | syndrome={rep_syn.app_utility:.3f}  nested_purification={rep_pur.app_utility:.3f}")</code></pre>
+<p>Staleness sweeps also work directly on <code>backend="stabilizer"</code>:</p>
+<pre class="highlight"><code class="language-python">for age in (0.0, 0.005, 0.02, 0.05):
+    rep = compute_report(
+        run_once(
+            "distributed_syndrome",
+            seed=0,
+            backend="stabilizer",
+            topology=line2(link=LinkModel(1e-3, 1.0, 0.0)),
+            pair_age=age,
+            coherence_time=0.01,
+        )
+    )
+    print(f"pair_age={age*1000:4.1f} ms -&gt; utility={rep.app_utility:.3f}")</code></pre>
+<h2 id="4-handling-non-clifford-circuits-cleanly">4. Handling non-Clifford circuits cleanly<a class="headerlink" href="#4-handling-non-clifford-circuits-cleanly" title="Permanent link">&para;</a></h2>
+<p><code>StabilizerRegister</code> supports <code>I</code>, <code>X</code>, <code>Y</code>, <code>Z</code>, <code>H</code>, <code>S</code>, <code>CNOT</code>, <code>CZ</code>, and
+<code>RX</code>/<code>RY</code>/<code>RZ</code> at integer multiples of <span class="arithmatex">\(\pi/2\)</span>. If an application executes a
+non-Clifford gate (such as <code>T</code> or <code>RY(pi/4)</code> in <code>chsh</code>, <code>bqc</code>, <code>teleportation</code>,
+<code>ghz_magnetometry</code>, <code>quantum_vlbi</code>, or <code>dqc_qft*</code>), the backend fails loudly with a
+clear <code>ValueError</code> instead of silently approximating:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.backends.reference.engine import ApplicationFailure
+from qnetbench.harness import run_once
+
+try:
+    run_once("dqc_qft4", backend="stabilizer")
+except ApplicationFailure as exc:
+    print(exc.__cause__)</code></pre>
+<p>Use <code>--backend reference</code> for non-Clifford workloads, and <code>--backend stabilizer</code> when
+scaling Clifford DQC, DQEC, QKD, or multipartite GHZ protocols to large qubit counts.</p>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Load external Qiskit / MQT Bench circuits in
+  <a href="../distributed-circuits/">Load any distributed circuit</a>.</li>
+<li>See <a href="../../guide/backends/">Backends</a> for the full comparison of all five backends.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../hardware-trace-replay/" class="btn btn-neutral float-left" title="Hardware & simulator trace replay"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../adopting/" class="btn btn-neutral float-right" title="Extending the suite">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../hardware-trace-replay/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../adopting/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

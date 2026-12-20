@@ -130,9 +130,18 @@
                 <li class="toctree-l1"><a class="reference internal" href="../circuits/">Circuits</a>
                 </li>
               </ul>
+              <p class="caption"><span class="caption-text">Tutorials</span></p>
               <ul>
-                <li class="toctree-l1"><a class="reference internal" href="../../tutorials/distributed-circuits/">Tutorial — Load any distributed circuit</a>
-                </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../tutorials/distributed-circuits/">Load any distributed circuit</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../tutorials/custom-policy-and-routing/">Custom policies & multi-hop routing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../tutorials/multipartite-tenancy/">Multipartite & open-loop tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../tutorials/hardware-trace-replay/">Hardware & simulator trace replay</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../tutorials/large-scale-clifford/">Large-scale Clifford DQC & DQEC (Stim)</a>
+                  </li>
               </ul>
               <ul>
                 <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
@@ -330,16 +339,16 @@ two optional methods called by <code>qnetbench.tenancy</code>:</p>
 <h3 id="3-optional-multi-hop-hooks-route-select">3. Optional multi-hop hooks (<code>route</code>, <code>select</code>)<a class="headerlink" href="#3-optional-multi-hop-hooks-route-select" title="Permanent link">&para;</a></h3>
 <p>On a multi-hop <code>Topology</code> (<code>NetworkServer</code>), a policy may additionally define either:</p>
 <ul>
-<li><strong><code>route(request, topology, free_edges, now) -&gt; Path | None</code></strong>: choose one node-list
-  path (<code>[src, ..., dst]</code>) using only edges in <code>free_edges</code> (or <code>None</code> to defer).
+<li><strong><code>route(request, topology, busy_edges) -&gt; Path | None</code></strong>: choose one node-list
+  path (<code>[src, ..., dst]</code>) avoiding <code>busy_edges</code> (or <code>None</code> to defer).
   <code>NetworkServer</code> walks requests in <code>order()</code> priority order and reserves each chosen
   path's edges.</li>
-<li><strong><code>select(pending, topology, free_edges, now) -&gt; list[tuple[int, Path]]</code></strong>: jointly
-  select a batch of <code>(req_id, path)</code> assignments with mutually edge-disjoint paths
-  drawn from <code>free_edges</code> (used by <code>MaxEdgeDisjointRouting</code>).</li>
+<li><strong><code>select(pending, topology, busy_edges, now) -&gt; list[tuple[int, Path]]</code></strong>: jointly
+  select a batch of <code>(req_id, path)</code> assignments with mutually edge-disjoint idle paths
+  avoiding <code>busy_edges</code> (used by <code>MaxEdgeDisjointRouting</code>).</li>
 </ul>
 <p><code>NetworkServer</code> validates every returned path (endpoints, topology membership,
-edge-disjointness, and availability in <code>free_edges</code>) and raises <code>ValueError</code> on
+edge-disjointness, and that no edge is in <code>busy_edges</code>) and raises <code>ValueError</code> on
 malformed selections rather than silently over-subscribing links.</p>
 <h2 id="writing-and-registering-your-own-policy">Writing and registering your own policy<a class="headerlink" href="#writing-and-registering-your-own-policy" title="Permanent link">&para;</a></h2>
 <p>Anything with <code>name</code> and <code>order</code> satisfies <code>Policy</code> with no base class required:</p>

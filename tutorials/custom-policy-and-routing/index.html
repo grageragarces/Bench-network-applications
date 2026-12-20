@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/tutorials/custom-policy-and-routing/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Custom policies & multi-hop routing - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Custom policies \u0026 multi-hop routing";
+        var mkdocs_page_input_path = "tutorials/custom-policy-and-routing.md";
+        var mkdocs_page_url = "/Bench-network-applications/tutorials/custom-policy-and-routing/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/tenancy/">Concurrent & multipartite tenancy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/circuits/">Circuits</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tutorials</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../distributed-circuits/">Load any distributed circuit</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Custom policies & multi-hop routing</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-write-a-stateful-single-link-star-switch-policy">1. Write a stateful single-link / star-switch policy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-score-it-on-the-canonical-scenarios">2. Score it on the canonical scenarios</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-add-a-multi-hop-routing-hook-route">3. Add a multi-hop routing hook (route)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-compare-routers-on-a-heterogeneous-multi-hop-ring">4. Compare routers on a heterogeneous multi-hop ring</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#next">Next</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../multipartite-tenancy/">Multipartite & open-loop tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../hardware-trace-replay/">Hardware & simulator trace replay</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../large-scale-clifford/">Large-scale Clifford DQC & DQEC (Stim)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/scenarios/">qnetbench.scenarios</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/tenancy/">qnetbench.tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Tutorials</li>
+      <li class="breadcrumb-item active">Custom policies & multi-hop routing</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/tutorials/custom-policy-and-routing.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="tutorial-write-route-and-score-a-custom-policy">Tutorial: Write, route, and score a custom policy<a class="headerlink" href="#tutorial-write-route-and-score-a-custom-policy" title="Permanent link">&para;</a></h1>
+<p>This tutorial walks through building your own scheduling and multi-hop routing
+policy against the <code>qnetbench.policies</code> seam, benchmarking it against the built-in
+baselines (<code>fifo</code>, <code>fidelity_first</code>, <code>edf</code>) across all five canonical multi-tenant
+scenarios with <code>qnetbench score</code>, and testing custom path selection on a
+heterogeneous multi-hop topology.</p>
+<h2 id="1-write-a-stateful-single-link-star-switch-policy">1. Write a stateful single-link / star-switch policy<a class="headerlink" href="#1-write-a-stateful-single-link-star-switch-policy" title="Permanent link">&para;</a></h2>
+<p>A policy needs no base class — just a <code>name</code> and an <code>order(pending, now)</code> method
+returning a deterministic permutation of <code>[p.req_id for p in pending]</code>. Optional
+<code>reset()</code> and <code>on_delivery(request, fidelity, at)</code> hooks let it track per-tenant
+history cleanly across runs.</p>
+<p>Save the following as <code>my_scheduler.py</code>:</p>
+<pre class="highlight"><code class="language-python">from __future__ import annotations
+
+import math
+
+from qnetbench.policies import PendingRequest
+
+
+class SlackFairScheduler:
+    """Serve urgent deadline requests first; break ties by longest-unserved tenant."""
+
+    name = "slack_fair"
+
+    def __init__(self, urgent_slack: float = 0.015) -&gt; None:
+        self.urgent_slack = urgent_slack
+        self._last_served: dict[str, float] = {}
+
+    def reset(self) -&gt; None:
+        self._last_served.clear()
+
+    def on_delivery(self, request: PendingRequest, fidelity: float, at: float) -&gt; None:
+        self._last_served[request.tenant] = at
+
+    def order(self, pending: list[PendingRequest], now: float) -&gt; list[int]:
+        def key(p: PendingRequest) -&gt; tuple[int, float, float, float, int]:
+            deadline = p.effective_deadline()
+            slack = deadline - now if math.isfinite(deadline) else math.inf
+            is_urgent = 0 if slack &lt;= self.urgent_slack else 1
+            unserved = -(now - self._last_served.get(p.tenant, 0.0))
+            return (is_urgent, slack, unserved, p.request_time, p.req_id)
+
+        return [p.req_id for p in sorted(pending, key=key)]</code></pre>
+<p>Always end your sort key with <code>(p.request_time, p.req_id)</code> so ties break
+deterministically and preserve reproducibility.</p>
+<h2 id="2-score-it-on-the-canonical-scenarios">2. Score it on the canonical scenarios<a class="headerlink" href="#2-score-it-on-the-canonical-scenarios" title="Permanent link">&para;</a></h2>
+<p>Point <code>qnetbench score</code> at <code>module:Object</code> (either a zero-argument class or an
+already-instantiated object). By default, <code>qnetbench score</code> evaluates your policy
+alongside the three built-in baselines (<code>fifo</code>, <code>fidelity_first</code>, <code>edf</code>):</p>
+<pre class="highlight"><code class="language-bash">PYTHONPATH=. qnetbench score --policy my_scheduler:SlackFairScheduler --seeds 8</code></pre>
+<p>To focus on specific scenarios or emit machine-readable JSON for plots/tables:</p>
+<pre class="highlight"><code class="language-bash">PYTHONPATH=. qnetbench score \
+    --policy my_scheduler:SlackFairScheduler \
+    --scenario verifiers --scenario switch \
+    --seeds 16 --json</code></pre>
+<p>From Python, call <code>score_policies</code> directly (registering the instance or passing its
+<code>module:Object</code> spec):</p>
+<pre class="highlight"><code class="language-python">from qnetbench.policies import register_policy
+from qnetbench.scenarios import render_scores, score_policies
+
+register_policy(SlackFairScheduler(), replace=True)
+scores = score_policies(
+    ["fifo", "edf", "fidelity_first", "slack_fair"],
+    scenarios=["verifiers", "switch"],
+    seeds=4,
+)
+print(render_scores(scores))</code></pre>
+<h2 id="3-add-a-multi-hop-routing-hook-route">3. Add a multi-hop routing hook (<code>route</code>)<a class="headerlink" href="#3-add-a-multi-hop-routing-hook-route" title="Permanent link">&para;</a></h2>
+<p>On a multi-hop <a href="../../guide/topologies/"><code>Topology</code></a>, <code>NetworkServer</code> checks
+whether your policy defines <code>route(request, topology, busy_edges)</code> (per-request
+path selection) or <code>select(pending, topology, busy_edges, now)</code> (joint batch
+matching).</p>
+<p>Here is a router that picks the fewest-hop idle simple path (avoiding <code>busy_edges</code>)
+that clears <code>request.demand.min_fidelity</code>, falling back to the highest-fidelity idle
+path when none clears the bar:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.policies import Path, PendingRequest
+from qnetbench.policies.routing import expected_path_fidelity
+from qnetbench.topology import Edge, Topology
+
+
+class ThresholdAwareRouter:
+    """EDF ordering paired with fidelity-threshold-aware multi-hop path selection."""
+
+    name = "threshold_router"
+
+    def order(self, pending: list[PendingRequest], now: float) -&gt; list[int]:
+        ranked = sorted(
+            pending,
+            key=lambda p: (p.effective_deadline(), -p.demand.min_fidelity, p.request_time, p.req_id),
+        )
+        return [p.req_id for p in ranked]
+
+    def route(
+        self,
+        request: PendingRequest,
+        topology: Topology,
+        busy_edges: frozenset[Edge],
+    ) -&gt; Path | None:
+        candidates = topology.all_simple_paths(
+            request.src, request.dst, excluded_edges=busy_edges, max_paths=16
+        )
+        if not candidates:
+            return None
+        scored = [(expected_path_fidelity(path, topology), len(path), path) for path in candidates]
+        passing = [item for item in scored if item[0] &gt;= request.demand.min_fidelity]
+        pool = passing or scored
+        # Among paths that meet the fidelity bar, prefer fewest hops (then highest fidelity).
+        if passing:
+            pool.sort(key=lambda item: (item[1], -item[0], item[2]))
+        else:
+            pool.sort(key=lambda item: (-item[0], item[1], item[2]))
+        return pool[0][2]</code></pre>
+<h2 id="4-compare-routers-on-a-heterogeneous-multi-hop-ring">4. Compare routers on a heterogeneous multi-hop ring<a class="headerlink" href="#4-compare-routers-on-a-heterogeneous-multi-hop-ring" title="Permanent link">&para;</a></h2>
+<p>Build an asymmetric 4-node ring with one direct noisy shortcut (<code>n0</code>–<code>n2</code>, <span class="arithmatex">\(F = 0.86\)</span>)
+and a high-fidelity 2-hop bypass (<code>n0</code>–<code>n1</code>–<code>n2</code>, <span class="arithmatex">\(F = 0.99\)</span> each), then compare
+<code>shortest_path</code>, <code>fidelity_aware</code>, <code>max_matching</code>, and <code>threshold_router</code>:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.policies import register_policy
+from qnetbench.tenancy import (
+    ExecutionModel,
+    TenantSpec,
+    application_utility,
+    contract_satisfaction,
+    run_tenants,
+)
+from qnetbench.topology import LinkModel, graph
+
+topo = graph(
+    "asymmetric-ring",
+    [
+        ("n0", "n1", LinkModel(1 / 160, 0.99, 0.0)),
+        ("n1", "n2", LinkModel(1 / 160, 0.99, 0.0)),
+        ("n2", "n3", LinkModel(1 / 160, 0.99, 0.0)),
+        ("n3", "n0", LinkModel(1 / 160, 0.99, 0.0)),
+        ("n0", "n2", LinkModel(1 / 160, 0.86, 0.0)),  # noisy 1-hop shortcut
+    ],
+)
+
+register_policy(ThresholdAwareRouter(), replace=True)
+
+tenants = [
+    TenantSpec("qkd", "qkd", {"rounds": 64}),
+    TenantSpec("gate", "distributed_gate", {"reps": 24}),
+]
+placement = {"qkd": ("n0", "n2"), "gate": ("n0", "n2")}
+
+for policy_name in ("shortest_path", "fidelity_aware", "max_matching", "threshold_router"):
+    run = run_tenants(
+        tenants,
+        arbitration=f"policy:{policy_name}",
+        seed=0,
+        link=LinkModel(1 / 160, 0.99, 0.0),
+        classical_latency=1e-3,
+        model=ExecutionModel(arrivals="closed_loop", aging="none"),
+        topology=topo,
+        placement=placement,
+    )
+    print(
+        f"{policy_name:18s}",
+        f"qkd_util={application_utility(run.traces['qkd']):.3f}",
+        f"gate_util={application_utility(run.traces['gate']):.3f}",
+        f"qkd_sat={contract_satisfaction(run.traces['qkd']):.3f}",
+    )</code></pre>
+<p>Notice how <code>shortest_path</code> takes the noisy 1-hop shortcut (<code>n0</code>–<code>n2</code>, violating QKD's
+<code>min_fidelity=0.90</code>), whereas <code>fidelity_aware</code> and <code>threshold_router</code> route around
+the shortcut onto the cleaner 2-hop paths (<code>n0</code>–<code>n1</code>–<code>n2</code> or <code>n0</code>–<code>n3</code>–<code>n2</code>).</p>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li>See <a href="../../guide/policies/">Arbitration and routing</a> for the full <code>Policy</code> protocol
+  and <code>select()</code> batch-matching hook.</li>
+<li>See <a href="../../guide/tenancy/">Concurrent &amp; multipartite tenancy</a> for <code>ExecutionModel</code>
+  options (<code>held_qubits</code>, <code>missed_deadline="drop"</code>, star switches, and multi-hop).</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../distributed-circuits/" class="btn btn-neutral float-left" title="Load any distributed circuit"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../multipartite-tenancy/" class="btn btn-neutral float-right" title="Multipartite & open-loop tenancy">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../distributed-circuits/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../multipartite-tenancy/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

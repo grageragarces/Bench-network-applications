@@ -145,7 +145,23 @@
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
+         <loc>https://grageragarces.github.io/Bench-network-applications/tutorials/custom-policy-and-routing/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
          <loc>https://grageragarces.github.io/Bench-network-applications/tutorials/distributed-circuits/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
+         <loc>https://grageragarces.github.io/Bench-network-applications/tutorials/hardware-trace-replay/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
+         <loc>https://grageragarces.github.io/Bench-network-applications/tutorials/large-scale-clifford/</loc>
+         <lastmod>2026-12-20</lastmod>
+    </url>
+    <url>
+         <loc>https://grageragarces.github.io/Bench-network-applications/tutorials/multipartite-tenancy/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
 </urlset>

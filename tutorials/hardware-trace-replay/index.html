@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="canonical" href="https://grageragarces.github.io/Bench-network-applications/tutorials/hardware-trace-replay/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Hardware & simulator trace replay - qnetbench</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../assets/_mkdocstrings.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Hardware \u0026 simulator trace replay";
+        var mkdocs_page_input_path = "tutorials/hardware-trace-replay.md";
+        var mkdocs_page_url = "/Bench-network-applications/tutorials/hardware-trace-replay/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> qnetbench
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../install/">Install</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quickstart/">Quickstart</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../usage/">Usage overview</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/cli/">Command line</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/running/">Running benchmarks</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/applications/">Applications</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/backends/">Backends</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/topologies/">Topologies and links</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/policies/">Arbitration and routing</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/contention/">Contention (queue model)</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/tenancy/">Concurrent & multipartite tenancy</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/metrics/">Metrics and reports</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/traces/">Traces</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/characterization/">Characterization</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../guide/circuits/">Circuits</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Tutorials</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../distributed-circuits/">Load any distributed circuit</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../custom-policy-and-routing/">Custom policies & multi-hop routing</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../multipartite-tenancy/">Multipartite & open-loop tenancy</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Hardware & simulator trace replay</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-try-the-bundled-example-log-from-the-cli">1. Try the bundled example log from the CLI</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-format-your-own-jsonl-or-csv-log">2. Format your own JSONL or CSV log</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#option-a-jsonl-with-inter-arrival-gaps-dt-or-timestamps-t">Option A: JSONL with inter-arrival gaps (dt) or timestamps (t)</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#option-b-csv-with-optional-bell-diagonal-noise-weights">Option B: CSV with optional Bell-diagonal noise weights</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-per-edge-logs-for-multipartite-and-multi-hop-topologies">3. Per-edge logs for multipartite and multi-hop topologies</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-round-trip-replay-an-existing-qnetbench-trace">4. Round-trip replay an existing qnetbench trace</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-drive-multi-tenant-contention-with-a-logged-link">5. Drive multi-tenant contention with a logged link</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#next">Next</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../large-scale-clifford/">Large-scale Clifford DQC & DQEC (Stim)</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../adopting/">Extending the suite</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../specs/">Trace and metric spec</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">API reference</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/api/">qnetbench.api</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/apps/">qnetbench.apps</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/circuits/">qnetbench.circuits</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/harness/">qnetbench.harness</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/backends/">qnetbench.backends</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/topology/">qnetbench.topology</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/policies/">qnetbench.policies</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/scenarios/">qnetbench.scenarios</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/metrics/">qnetbench.metrics</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/trace/">qnetbench.trace</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/characterize/">qnetbench.characterize</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/contention/">qnetbench.contention</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/tenancy/">qnetbench.tenancy</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../reference/spec/">qnetbench.spec</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../changelog/">Changelog</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../design/">Design notes</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">qnetbench</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Tutorials</li>
+      <li class="breadcrumb-item active">Hardware & simulator trace replay</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/grageragarces/Bench-network-applications/edit/main/docs/tutorials/hardware-trace-replay.md">Edit on grageragarces/Bench-network-applications</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="tutorial-replay-your-own-hardware-or-simulator-link-log">Tutorial: Replay your own hardware or simulator link log<a class="headerlink" href="#tutorial-replay-your-own-hardware-or-simulator-link-log" title="Permanent link">&para;</a></h1>
+<p>If you have entanglement delivery timestamps and fidelities from a lab experiment
+(NV-center, trapped-ion, photonic heralded link) or an external simulator (QuISP,
+NetQASM, Aliro, custom C++/Julia model), you do not need to write a Python backend
+subclass to benchmark all 76 <code>qnetbench</code> applications against it.</p>
+<p><code>TraceFileBackend</code> (<code>--backend tracefile</code>) replays any JSONL or CSV delivery log
+through the verified <code>ReplayBackend</code> engine with zero extra dependencies.</p>
+<h2 id="1-try-the-bundled-example-log-from-the-cli">1. Try the bundled example log from the CLI<a class="headerlink" href="#1-try-the-bundled-example-log-from-the-cli" title="Permanent link">&para;</a></h2>
+<p>The repository ships a sample heralded link log at
+<code>docs/examples/nv_link_supply.jsonl</code> (32 deliveries with realistic jitter around
+2–7 ms and fidelities in 0.90–0.96). Run any benchmark against it with <code>--trace-loop</code>
+if the app needs more pairs than the capture contains:</p>
+<pre class="highlight"><code class="language-bash">qnetbench run distributed_gate \
+    --backend tracefile \
+    --trace-file docs/examples/nv_link_supply.jsonl \
+    --trace-loop
+
+qnetbench run distributed_syndrome \
+    --backend tracefile \
+    --trace-file docs/examples/nv_link_supply.jsonl \
+    --trace-loop --json</code></pre>
+<h2 id="2-format-your-own-jsonl-or-csv-log">2. Format your own JSONL or CSV log<a class="headerlink" href="#2-format-your-own-jsonl-or-csv-log" title="Permanent link">&para;</a></h2>
+<h3 id="option-a-jsonl-with-inter-arrival-gaps-dt-or-timestamps-t">Option A: JSONL with inter-arrival gaps (<code>dt</code>) or timestamps (<code>t</code>)<a class="headerlink" href="#option-a-jsonl-with-inter-arrival-gaps-dt-or-timestamps-t" title="Permanent link">&para;</a></h3>
+<p>Each non-empty line is a JSON object carrying <code>fidelity</code> (in <code>[0, 1]</code>) and either
+<code>dt</code> (gap since previous delivery, seconds <code>&gt;= 0</code>) or <code>t</code> (monotonically
+non-decreasing delivery timestamp, seconds <code>&gt;= 0</code>):</p>
+<pre class="highlight"><code class="language-json">{"dt": 0.0021, "fidelity": 0.94}
+{"dt": 0.0048, "fidelity": 0.92}
+{"dt": 0.0017, "fidelity": 0.95}</code></pre>
+<h3 id="option-b-csv-with-optional-bell-diagonal-noise-weights">Option B: CSV with optional Bell-diagonal noise weights<a class="headerlink" href="#option-b-csv-with-optional-bell-diagonal-noise-weights" title="Permanent link">&para;</a></h3>
+<p>If your hardware or simulator characterizes asymmetric phase vs. bit-flip error
+rates (not just Werner depolarizing noise), include the four Bell-diagonal weights
+<span class="arithmatex">\((\Phi^+, \Psi^+, \Phi^-, \Psi^-)\)</span>:</p>
+<pre class="highlight"><code class="language-python">from pathlib import Path
+from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report
+
+csv_path = Path("runs/dephased_link.csv")
+csv_path.parent.mkdir(parents=True, exist_ok=True)
+rows = ["dt,fidelity,w_phi_plus,w_psi_plus,w_phi_minus,w_psi_minus"]
+for _ in range(64):
+    # Pure dephasing: 85% Phi+, 15% Phi-, 0% Psi+/Psi-
+    rows.append("0.0015,0.85,0.85,0.0,0.15,0.0")
+csv_path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+rep_z = compute_report(
+    run_once(
+        "distributed_gate",
+        seed=0,
+        backend="tracefile",
+        cfg={"reps": 32, "basis": "z"},
+        supply_options={"trace_path": csv_path},
+    )
+)
+rep_x = compute_report(
+    run_once(
+        "distributed_gate",
+        seed=0,
+        backend="tracefile",
+        cfg={"reps": 32, "basis": "x"},
+        supply_options={"trace_path": csv_path},
+    )
+)
+print(f"Z-basis utility: {rep_z.app_utility:.3f}  |  X-basis utility: {rep_x.app_utility:.3f}")</code></pre>
+<p>Because <code>TraceFileBackend</code> passes <code>weights</code> straight through to the quantum register,
+Z-basis <code>distributed_gate</code> stays at <code>1.000</code> under pure dephasing while X-basis
+degrades — matching real physical phase noise.</p>
+<h2 id="3-per-edge-logs-for-multipartite-and-multi-hop-topologies">3. Per-edge logs for multipartite and multi-hop topologies<a class="headerlink" href="#3-per-edge-logs-for-multipartite-and-multi-hop-topologies" title="Permanent link">&para;</a></h2>
+<p>To give each link its own delivery stream, tag records with <code>edge</code> (<code>["u", "v"]</code> or
+<code>"u-v"</code>) or <code>src</code>/<code>dst</code> columns:</p>
+<pre class="highlight"><code class="language-python">import json
+from pathlib import Path
+from qnetbench.apps import get_app
+from qnetbench.backends.tracefile import TraceFileBackend
+from qnetbench.metrics import compute_report
+from qnetbench.topology import star
+
+per_edge = Path("runs/asymmetric_star.jsonl")
+lines = []
+for _ in range(40):
+    lines.append(json.dumps({"edge": ["repeater", "alice"], "dt": 0.001, "fidelity": 0.99}))
+    lines.append(json.dumps({"edge": ["repeater", "bob"], "dt": 0.004, "fidelity": 0.90}))
+per_edge.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+topo = star("repeater", ["alice", "bob"])
+events = TraceFileBackend(topo, seed=0, trace_path=per_edge).run(
+    get_app("entanglement_swap"),
+    {"rounds": 16},
+    {"repeater": "repeater", "alice": "alice", "bob": "bob"},
+)
+rep = compute_report(events)
+print(f"mean_fidelity={rep.mean_fidelity:.3f}  utility={rep.app_utility:.3f}")</code></pre>
+<h2 id="4-round-trip-replay-an-existing-qnetbench-trace">4. Round-trip replay an existing <code>qnetbench</code> trace<a class="headerlink" href="#4-round-trip-replay-an-existing-qnetbench-trace" title="Permanent link">&para;</a></h2>
+<p>Any JSONL trace written by <code>qnetbench</code> (for instance from <code>traces/qkd.jsonl</code> or a
+SeQUeNCe/NetSquid run) can be passed straight back into <code>TraceFileBackend</code> — it
+automatically extracts the <code>ent_delivered</code> events and ignores headers, measurements,
+and classical messages:</p>
+<pre class="highlight"><code class="language-python">from pathlib import Path
+from qnetbench.harness import run_once
+from qnetbench.metrics import compute_report
+from qnetbench.trace import write_trace
+
+ref_path = Path("runs/qkd_reference.jsonl")
+ref_events = run_once("qkd", seed=0)
+write_trace(ref_path, ref_events)
+
+replayed = run_once("qkd", seed=0, backend="tracefile", supply_options={"trace_path": ref_path})
+print("reference utility:", round(compute_report(ref_events).app_utility, 4))
+print("replayed  utility:", round(compute_report(replayed).app_utility, 4))</code></pre>
+<h2 id="5-drive-multi-tenant-contention-with-a-logged-link">5. Drive multi-tenant contention with a logged link<a class="headerlink" href="#5-drive-multi-tenant-contention-with-a-logged-link" title="Permanent link">&para;</a></h2>
+<p>Pass <code>supply="tracefile"</code> to <code>run_tenants(...)</code> to test scheduling policies directly
+against your hardware or simulator log:</p>
+<pre class="highlight"><code class="language-python">from qnetbench.tenancy import ExecutionModel, TenantSpec, application_utility, run_tenants
+
+run = run_tenants(
+    [
+        TenantSpec("gate", "distributed_gate", {"reps": 16}),
+        TenantSpec("qkd", "streaming_qkd", {"duration_s": 0.15}),
+    ],
+    arbitration="policy:edf",
+    seed=0,
+    supply="tracefile",
+    supply_options={"trace_path": "docs/examples/nv_link_supply.jsonl", "loop": True},
+    model=ExecutionModel(arrivals="closed_loop", aging="none"),
+)
+print({name: round(application_utility(tr), 3) for name, tr in run.traces.items()})</code></pre>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<ul>
+<li>See <a href="../../guide/backends/">Backends</a> and <a href="../../reference/backends/"><code>qnetbench.backends</code></a>
+  for <code>load_supply</code> and <code>TraceFileBackend</code> API details.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../multipartite-tenancy/" class="btn btn-neutral float-left" title="Multipartite & open-loop tenancy"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../large-scale-clifford/" class="btn btn-neutral float-right" title="Large-scale Clifford DQC & DQEC (Stim)">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/grageragarces/Bench-network-applications" class="fa fa-code-fork" style="color: #fcfcfc"> grageragarces/Bench-network-applications</a>
+        </span>
+    
+    
+      <span><a href="../multipartite-tenancy/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../large-scale-clifford/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
