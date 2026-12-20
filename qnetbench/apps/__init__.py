@@ -33,6 +33,7 @@ from qnetbench.apps.heralded_teleport import HeraldedTeleport
 from qnetbench.apps.leader_election import LeaderElection
 from qnetbench.apps.mdi_qkd import MDIQKD
 from qnetbench.apps.multihop_qkd import MultihopQKD
+from qnetbench.apps.nested_purification import NestedPurification
 from qnetbench.apps.oblivious_transfer import ObliviousTransfer
 from qnetbench.apps.position_verification import PositionVerification
 from qnetbench.apps.qkd import QKD
@@ -99,6 +100,7 @@ _CONTRIBUTED: tuple[Application, ...] = (
     StreamingQKD(),
     GHZMagnetometry(),
     QuantumVLBI(),
+    NestedPurification(),
 )
 
 _CIRCUIT_FAMILIES = {
