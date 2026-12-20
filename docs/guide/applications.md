@@ -10,14 +10,14 @@ protocols for coverage, and a **generator** for quantity.
 
 ```bash
 qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
-qnetbench list --all    # the 72-entry catalog
+qnetbench list --all    # the 76-entry catalog
 qnetbench run <name>    # any entry from either
 ```
 
 | Layer | Count | What it is |
 |---|---|---|
 | Core protocols | **27** | hand-written protocols spanning every demand class; CI, the reference corpus and the cross-backend equivalence suite all iterate these |
-| Runnable catalog | **72** | the core plus 39 generated distributed-circuit instances and 6 contributed protocols |
+| Runnable catalog | **76** | the core plus 39 generated distributed-circuit instances and 10 contributed protocols |
 | Generatable | unbounded | any circuit family × size × partition, or any Qiskit / MQT Bench circuit |
 
 ## The core
@@ -211,8 +211,8 @@ dqc_iqp4 … dqc_iqp10          dqc_hea4 … dqc_hea10
 ```
 
 Six families × seven sizes = 42, of which three (`dqc_ghz4`, `dqc_qft4`,
-`dqc_random4`) are also in the core. With the 27 core protocols and 6 contributed
-protocols, that makes 72 catalog entries. Each is runnable by name with no extra setup:
+`dqc_random4`) are also in the core. With the 27 core protocols and 10 contributed
+protocols, that makes 76 catalog entries. Each is runnable by name with no extra setup:
 
 ```bash
 qnetbench run dqc_iqp8
@@ -229,7 +229,7 @@ Beyond the catalog the generator is unbounded — see [Circuits](circuits.md) an
 from qnetbench.apps import available_apps, catalog_apps, get_app, register_app
 
 available_apps()          # the 27 core names
-catalog_apps()            # all 72
+catalog_apps()            # all 76
 app = get_app("bqc")      # the Application instance
 app.name, app.roles()     # ('bqc', ['alice', 'bob'])
 ```

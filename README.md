@@ -10,8 +10,8 @@
 A benchmark suite and workload-characterization framework for **quantum-network
 applications** for the quantum internet.
 
-**27 core protocols + a 72-entry catalog** (unbounded via a circuit generator), on
-**4 backends** (`reference`, optional Stim `stabilizer`, `sequence`, `netsquid`), with
+**27 core protocols + a 76-entry catalog** (unbounded via a circuit generator), on
+**5 backends** (`reference`, optional Stim `stabilizer`, dependency-free `tracefile`, `sequence`, `netsquid`), with
 **multi-hop & multipartite concurrent tenancy** and **6 built-in scheduling/routing policies**.
 
 📖 **New here? Read the docs: [grageragarces.github.io/Bench-network-applications](https://grageragarces.github.io/Bench-network-applications/)**
@@ -47,6 +47,7 @@ Install the extra for the simulator you want:
 |---|---|---|
 | `reference` | `pip install qnetbench` | Always available. Pure-NumPy statevector. |
 | `stabilizer` | `pip install "qnetbench[stim]"` | Stim Clifford tableau; scales Clifford DQC/DQEC to 64–512+ qubits. |
+| `tracefile` | `pip install qnetbench` | Dependency-free replay of JSONL/CSV external simulator or hardware link logs. |
 | `sequence` | `pip install "qnetbench[sequence]"` | Pulls SeQUeNCe from PyPI. Requires **numpy ≥ 2.3.5**. |
 | `netsquid` | register at [netsquid.org](https://netsquid.org), then<br>`pip install --extra-index-url https://pypi.netsquid.org "qnetbench[netsquid]"` | NetSquid ships from its own index (free registration). Requires **numpy < 2**. |
 
