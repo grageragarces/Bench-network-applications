@@ -77,6 +77,8 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#stabilizer-stim">stabilizer (Stim)</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#tracefile-external-hardware-link-logs">tracefile (external &amp; hardware link logs)</a>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#sequence-and-netsquid">sequence and netsquid</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#cross-backend-equivalence">Cross-backend equivalence</a>
@@ -202,10 +204,11 @@
 what supplies entanglement, applies the physics, and drives simulated time. You
 choose it per run; optional dependencies are imported lazily, so the core install
 needs none of them.</p>
-<pre class="highlight"><code class="language-bash">qnetbench run qkd --backend reference    # pure Python statevector, always available
+<pre class="highlight"><code class="language-bash">qnetbench run qkd --backend reference         # pure Python statevector, always available
 qnetbench run dqc_ghz10 --backend stabilizer  # Stim Clifford backend (qnetbench[stim])
-qnetbench run qkd --backend sequence     # entanglement supplied by SeQUeNCe
-qnetbench run qkd --backend netsquid     # entanglement supplied by NetSquid</code></pre>
+qnetbench run distributed_gate --backend tracefile --trace-file docs/examples/nv_link_supply.jsonl --trace-loop
+qnetbench run qkd --backend sequence          # entanglement supplied by SeQUeNCe
+qnetbench run qkd --backend netsquid          # entanglement supplied by NetSquid</code></pre>
 <table>
 <thead>
 <tr>
@@ -224,6 +227,11 @@ qnetbench run qkd --backend netsquid     # entanglement supplied by NetSquid</co
 <td><code>stabilizer</code></td>
 <td><code>pip install "qnetbench[stim]"</code></td>
 <td>Stim <span class="arithmatex">\(O(n^2)\)</span> Clifford tableau; supports pair aging &amp; link noise; scales Clifford DQC/DQEC to 64–512+ qubits</td>
+</tr>
+<tr>
+<td><code>tracefile</code></td>
+<td>included</td>
+<td>dependency-free replay of JSONL/CSV external simulator or hardware entanglement logs</td>
 </tr>
 <tr>
 <td><code>sequence</code></td>
@@ -309,6 +317,27 @@ print(report.app_utility, report.n_delivered)</code></pre>
   <code>teleportation</code>, <code>dqc_qft*</code>) raises a clear <code>ValueError</code> rather than silently
   approximating.</li>
 </ul>
+<h2 id="tracefile-external-hardware-link-logs"><code>tracefile</code> (external &amp; hardware link logs)<a class="headerlink" href="#tracefile-external-hardware-link-logs" title="Permanent link">&para;</a></h2>
+<p><code>TraceFileBackend</code> replays recorded entanglement deliveries from JSONL or CSV files
+through <code>ReplayBackend</code> with zero extra dependencies — letting you benchmark any
+application against hardware logs or external simulators (QuISP, NetQASM, Aliro, etc.)
+without writing a custom backend subclass.</p>
+<p>Each JSONL line (or CSV row) provides either <code>dt</code> (inter-arrival seconds) or <code>t</code>
+(monotonically non-decreasing delivery timestamp) plus <code>fidelity</code> (or
+<code>actual_fidelity</code>). Native qnetbench traces are accepted directly (<code>ent_delivered</code>
+events are extracted automatically). Optional <code>edge</code> (<code>["u", "v"]</code> / <code>"u-v"</code>) or
+<code>src</code>/<code>dst</code> fields route records to specific topology edges, and optional 4-element
+<code>weights</code> (<code>w_phi_plus..w_psi_minus</code> in CSV) preserves Bell-diagonal noise shapes.</p>
+<pre class="highlight"><code class="language-bash">qnetbench run distributed_gate --backend tracefile \
+    --trace-file docs/examples/nv_link_supply.jsonl --trace-loop</code></pre>
+<pre class="highlight"><code class="language-python">from qnetbench.harness import run_once
+
+events = run_once(
+    "qkd",
+    backend="tracefile",
+    supply_options={"trace_path": "docs/examples/nv_link_supply.jsonl", "loop": True},
+)</code></pre>
+<p><code>tracefile</code> also works as <code>supply="tracefile"</code> in <code>run_tenants(...)</code>.</p>
 <h2 id="sequence-and-netsquid"><code>sequence</code> and <code>netsquid</code><a class="headerlink" href="#sequence-and-netsquid" title="Permanent link">&para;</a></h2>
 <p>Both drive the real simulator inside <code>_make_supply</code> and extract its delivered-pair
 stream. What changes between them is the entanglement-generation physics and its

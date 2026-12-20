@@ -385,6 +385,23 @@ takes none.</p>
             f"pair aging (staleness) is only modelled on the reference backend, not {backend!r}"
         )
 
+    if backend == "tracefile":
+        from qnetbench.backends.tracefile import TraceFileBackend
+
+        if "trace_path" not in options:
+            raise ValueError(
+                "the 'tracefile' backend requires supply_options={'trace_path': &lt;path&gt;}"
+            )
+        tf = TraceFileBackend(
+            topo,
+            seed=seed,
+            arbitration=arb_label,
+            policy=policy,  # type: ignore[arg-type]
+            **options,
+        )
+        tf.demand_override = override
+        return tf.run(app, cfg or {}, roles_to_nodes)
+
     if backend == "sequence":
         try:
             from qnetbench.backends.sequence import SequenceBackend
@@ -424,7 +441,7 @@ takes none.</p>
 
     raise NotImplementedError(
         f"unknown backend {backend!r}; available: "
-        "'reference', 'stabilizer', 'sequence', 'netsquid'."
+        "'reference', 'stabilizer', 'tracefile', 'sequence', 'netsquid'."
     )</code></pre>
             </details>
     </div>
@@ -541,6 +558,11 @@ takes none.</p>
         return _score(args)
 
     try:
+        supply_opts: dict[str, object] = {}
+        if args.trace_file is not None:
+            supply_opts["trace_path"] = args.trace_file
+        if args.trace_loop:
+            supply_opts["loop"] = True
         events = run_once(
             args.app,
             seed=args.seed,
@@ -548,6 +570,7 @@ takes none.</p>
             arbitration=args.arbitration,
             topology=_run_topology(args),
             demand_override=_run_contract(args),
+            supply_options=supply_opts or None,
         )
     except KeyError as exc:
         print(str(exc).strip('"'), file=sys.stderr)

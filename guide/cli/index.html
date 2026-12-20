@@ -244,7 +244,17 @@ usage: qnetbench run [-h] [--backend BACKEND] [--arbitration ARBITRATION]
 <tr>
 <td><code>--backend</code></td>
 <td><code>reference</code></td>
-<td><code>reference</code>, <code>stabilizer</code>, <code>sequence</code>, or <code>netsquid</code></td>
+<td><code>reference</code>, <code>stabilizer</code>, <code>tracefile</code>, <code>sequence</code>, or <code>netsquid</code></td>
+</tr>
+<tr>
+<td><code>--trace-file PATH</code></td>
+<td>—</td>
+<td>JSONL or CSV entanglement delivery log for <code>--backend tracefile</code></td>
+</tr>
+<tr>
+<td><code>--trace-loop</code></td>
+<td>off</td>
+<td>wrap around <code>--trace-file</code> from the start if a run needs more pairs</td>
 </tr>
 <tr>
 <td><code>--arbitration</code></td>

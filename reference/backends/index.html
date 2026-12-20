@@ -194,6 +194,18 @@
     </li>
         </ul>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#trace-file-replay">Trace-file replay</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#qnetbench.backends.tracefile"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;tracefile</a>
+        <ul>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.backends.tracefile.TraceFileBackend"><code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TraceFileBackend</a>
+    </li>
+    <li class="toctree-l4"><a class="reference internal" href="#qnetbench.backends.tracefile.load_supply"><code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;load_supply</a>
+    </li>
+        </ul>
+    </li>
+        </ul>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#sequence">SeQUeNCe</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#qnetbench.backends.sequence.backend"><code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;backend</a>
@@ -293,12 +305,13 @@ returning the delivered-pair stream for an edge.</p>
     <div class="doc doc-contents first">
 
         <p>Shared machinery for <em>entanglement-supply</em> backends.</p>
-<p>A supply backend lets an external simulator own the entanglement-generation
-physics (delivery timing + fidelity) and replays that supply through the verified
-reference engine, which runs the local quantum ops and classical protocol. Both
-the SeQUeNCe and NetSquid backends are ~1-method subclasses of <code>ReplayBackend</code>:
-they only implement <code>_make_supply</code>. This is the "adding a backend is easy"
-property the suite's adoption goal depends on.</p>
+<p>A supply backend lets an external simulator or logged trace own the
+entanglement-generation physics (delivery timing + fidelity) and replays that
+supply through the verified reference engine, which runs the local quantum ops
+and classical protocol. <code>SequenceBackend</code>, <code>NetSquidBackend</code>, and
+<code>TraceFileBackend</code> are all subclasses of <code>ReplayBackend</code>: they only implement
+<code>_make_supply</code>. This is the "adding a backend is easy" property the suite's
+adoption goal depends on.</p>
 
 
 
@@ -332,7 +345,7 @@ property the suite's adoption goal depends on.</p>
   </span>
 
 <a href="#qnetbench.backends.replay.Supply" class="headerlink" title="Permanent link">&para;</a></h4>
-<pre class="highlight"><code class="language-python doc-signature">Supply(inter_arrivals: <span title="list">list</span>[<span title="float">float</span>], fidelities: <span title="list">list</span>[<span title="float">float</span>], classical_latency: <span title="float">float</span>)</code></pre>
+<pre class="highlight"><code class="language-python doc-signature">Supply(inter_arrivals: <span title="list">list</span>[<span title="float">float</span>], fidelities: <span title="list">list</span>[<span title="float">float</span>], classical_latency: <span title="float">float</span>, weights: <span title="list">list</span>[<span title="qnetbench.backends.reference.link.BellWeights">BellWeights</span>] | None = None)</code></pre>
 
     <div class="doc doc-contents ">
 
@@ -341,7 +354,8 @@ property the suite's adoption goal depends on.</p>
         <p>A replayable entanglement supply between one pair of nodes.</p>
 <p><code>inter_arrivals[i]</code> is the simulated-seconds gap before delivery i (the first
 is measured from the reservation/window start); <code>fidelities[i]</code> is that pair's
-delivered fidelity. <code>classical_latency</code> is the one-way classical delay.</p>
+delivered fidelity. <code>classical_latency</code> is the one-way classical delay.
+Optional <code>weights[i]</code> carries the exact Bell-diagonal state <code>(Φ+, Ψ+, Φ-, Ψ-)</code>.</p>
 
 
 
@@ -423,6 +437,28 @@ delivered fidelity. <code>classical_latency</code> is the one-way classical dela
 
 </div>
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.backends.replay.Supply.weights" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">weights</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.backends.replay.Supply.weights" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">weights: <span title="list">list</span>[<span title="qnetbench.backends.reference.link.BellWeights">BellWeights</span>] | None = None</code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
 
 
 
@@ -449,7 +485,7 @@ delivered fidelity. <code>classical_latency</code> is the one-way classical dela
 
   
       dataclass
-   (qnetbench.topology.Topology)" href="../topology/#qnetbench.topology.Topology">Topology</a>, seed: <span title="int">int</span>, arbitration: <span title="str">str</span> = 'native', policy: <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a> | None = None)</code></pre>
+   (qnetbench.topology.Topology)" href="../topology/#qnetbench.topology.Topology">Topology</a>, seed: <span title="int">int</span>, arbitration: <span title="str">str</span> = 'native', policy: <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a> | None = None, *, loop: <span title="bool">bool</span> = False)</code></pre>
 
     <div class="doc doc-contents ">
             <p class="doc doc-class-bases">
@@ -474,8 +510,11 @@ per-edge <code>Supply</code>. Subclasses implement <code>_make_supply</code>.</p
     seed: int,
     arbitration: str = "native",
     policy: Policy | None = None,
+    *,
+    loop: bool = False,
 ) -&gt; None:
     super().__init__(topology, seed=seed, arbitration=arbitration, policy=policy)
+    self._loop = loop
     # Pre-generate every edge's supply eagerly, on the caller's (main) thread,
     # before any application role thread is spawned. Some simulators keep
     # process-global state that misbehaves when driven from worker threads.
@@ -645,7 +684,8 @@ backend that runs anywhere without registration.</p>
     self._memory_seed = seq.spawn(1)[0]
     self._started: tuple[Application, dict[Role, NodeId]] | None = None
     self._outcomes: dict[Role, AppOutcome] = {}
-    self._finished_at: SimTime = 0.0</code></pre>
+    self._finished_at: SimTime = 0.0
+    self._last_sampled_weights: list[BellWeights] | None = None</code></pre>
                   </details>
 
 
@@ -2388,7 +2428,8 @@ reference backend's timing, link noise, staleness, and memory-decay models.</p>
     self._memory_seed = seq.spawn(1)[0]
     self._started: tuple[Application, dict[Role, NodeId]] | None = None
     self._outcomes: dict[Role, AppOutcome] = {}
-    self._finished_at: SimTime = 0.0</code></pre>
+    self._finished_at: SimTime = 0.0
+    self._last_sampled_weights: list[BellWeights] | None = None</code></pre>
                   </details>
 
 
@@ -3019,6 +3060,338 @@ rotations) raise <code>ValueError</code>.</p>
 
 </div>
 
+
+
+
+  </div>
+
+    </div>
+
+</div><h2 id="trace-file-replay">Trace-file replay<a class="headerlink" href="#trace-file-replay" title="Permanent link">&para;</a></h2>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h3 id="qnetbench.backends.tracefile" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <span class="doc doc-object-name doc-module-name">qnetbench.backends.tracefile</span>
+
+
+<a href="#qnetbench.backends.tracefile" class="headerlink" title="Permanent link">&para;</a></h3>
+
+    <div class="doc doc-contents first">
+
+        <p>Dependency-free trace-file backend for replaying external or hardware link logs.</p>
+<p>Lets users benchmark any qnetbench application against recorded entanglement
+deliveries from real hardware experiments or external simulators (QuISP,
+NetQASM, Aliro, etc.) without writing a custom Python <code>ReplayBackend</code> subclass.</p>
+<p>Supported formats (auto-detected by file suffix or selected via <code>file_format</code>):</p>
+<ul>
+<li><strong>JSONL</strong> (<code>.jsonl</code> / <code>.ndjson</code>): one JSON object per line with either
+  <code>dt</code> (inter-arrival seconds) or <code>t</code> (monotonically non-decreasing delivery
+  timestamp), plus <code>fidelity</code> (or <code>actual_fidelity</code>). Standard qnetbench
+  trace files are accepted directly: lines with <code>"kind": "ent_delivered"</code> are
+  extracted automatically. Optional <code>edge</code> (<code>["u", "v"]</code> or <code>"u-v"</code>) or
+  <code>src</code>/<code>dst</code> route records to specific topology edges, and optional
+  4-element <code>weights</code> carries Bell-diagonal <code>(Φ+, Ψ+, Φ-, Ψ-)</code> weights.</li>
+<li><strong>CSV</strong> (<code>.csv</code>): header row containing <code>dt</code> or <code>t</code>, <code>fidelity</code> (or
+  <code>actual_fidelity</code>), optional <code>edge</code> or <code>src</code>/<code>dst</code>, and optional
+  <code>w_phi_plus, w_psi_plus, w_phi_minus, w_psi_minus</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h4 id="qnetbench.backends.tracefile.TraceFileBackend" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">TraceFileBackend</span>
+
+
+<a href="#qnetbench.backends.tracefile.TraceFileBackend" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">TraceFileBackend(topology: <a class="autorefs autorefs-internal" title="            Topology
+
+
+  
+      dataclass
+   (qnetbench.topology.Topology)" href="../topology/#qnetbench.topology.Topology">Topology</a>, seed: <span title="int">int</span>, arbitration: <span title="str">str</span> = 'native', policy: <a class="autorefs autorefs-internal" title="            Policy (qnetbench.policies.base.Policy)" href="../policies/#qnetbench.policies.base.Policy">Policy</a> | None = None, *, trace_path: <span title="str">str</span> | <span title="pathlib.Path">Path</span> | <span title="collections.abc.Mapping">Mapping</span>[<a class="autorefs autorefs-internal" title="            Edge
+
+
+  
+      module-attribute
+   (qnetbench.topology.Edge)" href="../topology/#qnetbench.topology.Edge">Edge</a>, <span title="str">str</span> | <span title="pathlib.Path">Path</span>], classical_latency: <span title="float">float</span> | None = None, loop: <span title="bool">bool</span> = False, file_format: <span title="qnetbench.backends.tracefile.TraceFormat">TraceFormat</span> | None = None)</code></pre>
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            ReplayBackend (qnetbench.backends.replay.ReplayBackend)" href="#qnetbench.backends.replay.ReplayBackend">ReplayBackend</a></code></p>
+
+
+
+        <p>Replay external simulator or hardware entanglement delivery logs through qnetbench.</p>
+
+
+
+
+
+
+
+                  <details class="quote">
+                    <summary>Source code in <code>qnetbench/backends/tracefile.py</code></summary>
+                    <pre class="highlight"><code class="language-python">def __init__(
+    self,
+    topology: Topology,
+    seed: int,
+    arbitration: str = "native",
+    policy: Policy | None = None,
+    *,
+    trace_path: str | Path | Mapping[Edge, str | Path],
+    classical_latency: float | None = None,
+    loop: bool = False,
+    file_format: TraceFormat | None = None,
+) -&gt; None:
+    self.trace_path = trace_path
+    self.classical_latency_override = classical_latency
+    self.file_format = file_format
+    self._loaded_single: Supply | None = None
+    self._loaded_edges: dict[Edge, Supply] = {}
+
+    if isinstance(trace_path, Mapping):
+        for edge, edge_path in trace_path.items():
+            key = frozenset(edge)
+            delay = (
+                classical_latency
+                if classical_latency is not None
+                else topology.links[key].attempt_latency
+                if key in topology.links
+                else 1e-3
+            )
+            loaded = load_supply(edge_path, classical_latency=delay, file_format=file_format)
+            if isinstance(loaded, dict):
+                if key not in loaded:
+                    raise ValueError(
+                        f"trace file {edge_path} does not contain edge {sorted(key)}"
+                    )
+                self._loaded_edges[key] = loaded[key]
+            else:
+                self._loaded_edges[key] = loaded
+    else:
+        default_delay = (
+            classical_latency
+            if classical_latency is not None
+            else next(iter(topology.links.values())).attempt_latency
+            if topology.links
+            else 1e-3
+        )
+        loaded = load_supply(
+            trace_path, classical_latency=default_delay, file_format=file_format
+        )
+        if isinstance(loaded, dict):
+            self._loaded_edges = loaded
+        else:
+            self._loaded_single = loaded
+
+    super().__init__(topology, seed=seed, arbitration=arbitration, policy=policy, loop=loop)</code></pre>
+                  </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.backends.tracefile.TraceFileBackend.backend_name" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">backend_name</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.backends.tracefile.TraceFileBackend.backend_name" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">backend_name: <span title="str">str</span> = <span title="qnetbench.backends.tracefile.BACKEND_NAME">BACKEND_NAME</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.backends.tracefile.TraceFileBackend.trace_path" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">trace_path</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.backends.tracefile.TraceFileBackend.trace_path" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">trace_path = <span title="qnetbench.backends.tracefile.TraceFileBackend(trace_path)">trace_path</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.backends.tracefile.TraceFileBackend.classical_latency_override" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">classical_latency_override</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.backends.tracefile.TraceFileBackend.classical_latency_override" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">classical_latency_override = <span title="qnetbench.backends.tracefile.TraceFileBackend(classical_latency)">classical_latency</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h5 id="qnetbench.backends.tracefile.TraceFileBackend.file_format" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">file_format</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#qnetbench.backends.tracefile.TraceFileBackend.file_format" class="headerlink" title="Permanent link">&para;</a></h5>
+<pre class="highlight"><code class="language-python doc-signature">file_format = <span title="qnetbench.backends.tracefile.TraceFileBackend(file_format)">file_format</span></code></pre>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="qnetbench.backends.tracefile.load_supply" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">load_supply</span>
+
+
+<a href="#qnetbench.backends.tracefile.load_supply" class="headerlink" title="Permanent link">&para;</a></h4>
+<pre class="highlight"><code class="language-python doc-signature">load_supply(path: <span title="str">str</span> | <span title="pathlib.Path">Path</span>, *, classical_latency: <span title="float">float</span> = 0.001, file_format: <span title="qnetbench.backends.tracefile.TraceFormat">TraceFormat</span> | None = None) -&gt; <a class="autorefs autorefs-internal" title="            Supply
+
+
+  
+      dataclass
+   (qnetbench.backends.replay.Supply)" href="#qnetbench.backends.replay.Supply">Supply</a> | <span title="dict">dict</span>[<a class="autorefs autorefs-internal" title="            Edge
+
+
+  
+      module-attribute
+   (qnetbench.topology.Edge)" href="../topology/#qnetbench.topology.Edge">Edge</a>, <a class="autorefs autorefs-internal" title="            Supply
+
+
+  
+      dataclass
+   (qnetbench.backends.replay.Supply)" href="#qnetbench.backends.replay.Supply">Supply</a>]</code></pre>
+
+    <div class="doc doc-contents ">
+
+        <p>Load an entanglement <code>Supply</code> (or per-edge <code>dict[Edge, Supply]</code>) from JSONL or CSV.</p>
+<p>If records include <code>edge</code> (or <code>src</code>/<code>dst</code>), returns a mapping keyed by
+undirected <code>Edge</code> (<code>frozenset((u, v))</code>). Otherwise returns a single <code>Supply</code>.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>qnetbench/backends/tracefile.py</code></summary>
+              <pre class="highlight"><code class="language-python">def load_supply(
+    path: str | Path,
+    *,
+    classical_latency: float = 1e-3,
+    file_format: TraceFormat | None = None,
+) -&gt; Supply | dict[Edge, Supply]:
+    """Load an entanglement `Supply` (or per-edge `dict[Edge, Supply]`) from JSONL or CSV.
+
+    If records include ``edge`` (or ``src``/``dst``), returns a mapping keyed by
+    undirected `Edge` (`frozenset((u, v))`). Otherwise returns a single `Supply`.
+    """
+    file_path = Path(path)
+    fmt = _detect_format(file_path, file_format)
+    rows = _read_records(file_path, fmt)
+    if not rows:
+        raise ValueError(f"{file_path}: trace supply contains no delivery records")
+
+    grouped: dict[Edge | None, list[tuple[int, dict[str, Any]]]] = {}
+    for lineno, rec in rows:
+        edge = _parse_edge(rec, lineno)
+        grouped.setdefault(edge, []).append((lineno, rec))
+
+    if None in grouped and len(grouped) &gt; 1:
+        raise ValueError(
+            f"{file_path}: cannot mix edge-tagged and untagged records in the same trace file"
+        )
+    if None in grouped:
+        return _build_supply(grouped[None], classical_latency, str(file_path))
+
+    return {
+        edge: _build_supply(edge_rows, classical_latency, f"{file_path}[{sorted(edge)}]")
+        for edge, edge_rows in grouped.items()
+        if edge is not None
+    }</code></pre>
+            </details>
+    </div>
+
+</div>
 
 
 
