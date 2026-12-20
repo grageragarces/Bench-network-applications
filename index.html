@@ -215,12 +215,12 @@ qnetbench run qkd</code></pre>
 <td>QKD variants, BQC, distributed gates, distillation, GHZ multipartite protocols, repeater chains, DQC — one per distinct demand class</td>
 </tr>
 <tr>
-<td><strong>72-entry catalog</strong></td>
-<td>the 27 core + 39 generated distributed-circuit instances + 6 contributed protocols (<code>tie_audit</code>, <code>star_switch_routing</code>, <code>distributed_syndrome</code>, <code>mdi_qkd</code>, <code>quantum_money</code>, <code>quantum_digital_signatures</code>); unbounded via the circuit generator</td>
+<td><strong>76-entry catalog</strong></td>
+<td>the 27 core + 39 generated distributed-circuit instances + 10 contributed protocols (<code>tie_audit</code>, <code>star_switch_routing</code>, <code>distributed_syndrome</code>, <code>mdi_qkd</code>, <code>quantum_money</code>, <code>quantum_digital_signatures</code>, <code>streaming_qkd</code>, <code>ghz_magnetometry</code>, <code>quantum_vlbi</code>, <code>nested_purification</code>); unbounded via the circuit generator</td>
 </tr>
 <tr>
-<td><strong>4 backends</strong></td>
-<td><code>reference</code> (pure Python, always available), <code>stabilizer</code> (optional Stim Clifford backend for 64–512+ qubit DQC &amp; DQEC), <code>sequence</code> (SeQUeNCe), <code>netsquid</code> (NetSquid)</td>
+<td><strong>5 backends</strong></td>
+<td><code>reference</code> (pure Python, always available), <code>stabilizer</code> (optional Stim Clifford backend for 64–512+ qubit DQC &amp; DQEC), <code>tracefile</code> (dependency-free JSONL/CSV hardware &amp; external simulator log replay), <code>sequence</code> (SeQUeNCe), <code>netsquid</code> (NetSquid)</td>
 </tr>
 <tr>
 <td><strong>6 built-in policies</strong></td>
@@ -344,5 +344,5 @@ and <code>qnetbench score</code> in <a href="guide/policies/">Arbitration and ro
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-20 13:30:53.801121+00:00
+Build Date UTC : 2026-12-20 13:49:55.700532+00:00
 -->

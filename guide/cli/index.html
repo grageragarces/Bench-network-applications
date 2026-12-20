@@ -319,7 +319,7 @@ CLI does not expose (other topologies, per-run config, pair aging).</p>
 <h2 id="qnetbench-list"><code>qnetbench list</code><a class="headerlink" href="#qnetbench-list" title="Permanent link">&para;</a></h2>
 <p>Print the available benchmarks, policies, and canonical scoring scenarios.</p>
 <pre class="highlight"><code class="language-bash">qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
-qnetbench list --all    # the full 72-entry catalog</code></pre>
+qnetbench list --all    # the full 76-entry catalog</code></pre>
 <p>The <strong>core</strong> is the set of distinct protocols that CI, the reference corpus and the
 cross-backend equivalence suite all iterate. The <strong>catalog</strong> adds the generated
 distributed-circuit instances and the contributed protocols; every catalog entry is
@@ -330,7 +330,7 @@ from qnetbench.policies import available_policies
 from qnetbench.scenarios import available_scenarios
 
 len(available_apps())   # 27
-len(catalog_apps())     # 72
+len(catalog_apps())     # 76
 available_policies()    # ['edf', 'fidelity_aware', 'fidelity_first', 'fifo', 'max_matching', 'shortest_path']
 available_scenarios()   # ['deadline_heavy', 'fidelity_heavy', 'verifiers', 'gates', 'switch']</code></pre>
 <hr />

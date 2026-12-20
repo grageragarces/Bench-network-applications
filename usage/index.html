@@ -229,8 +229,8 @@ pip install "qnetbench[viz]"     # optional: scripts/plot_curves.py</code></pre>
 </tr>
 <tr>
 <td>Predefined runnable <strong>catalog</strong></td>
-<td><strong>72</strong></td>
-<td>the 27 core + 39 generated DQC instances + 6 contributed protocols — <code>qnetbench list --all</code></td>
+<td><strong>76</strong></td>
+<td>the 27 core + 39 generated DQC instances + 10 contributed protocols — <code>qnetbench list --all</code></td>
 </tr>
 <tr>
 <td>DQC instances in the catalog</td>
@@ -250,7 +250,7 @@ Six built-in policies (<code>fifo</code>, <code>fidelity_first</code>, <code>edf
 <code>max_matching</code>) are compared under contention by <code>qnetbench contention</code>, <code>qnetbench score</code>,
 and <code>run_tenants</code>.</p>
 <pre class="highlight"><code class="language-bash">qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
-qnetbench list --all    # the full 72-entry catalog</code></pre>
+qnetbench list --all    # the full 76-entry catalog</code></pre>
 <h2 id="run-one-benchmark">Run one benchmark<a class="headerlink" href="#run-one-benchmark" title="Permanent link">&para;</a></h2>
 <pre class="highlight"><code class="language-bash">qnetbench run qkd                       # print the standard report
 qnetbench run dqc_qft8 --backend sequence   # any catalog entry, on any backend
