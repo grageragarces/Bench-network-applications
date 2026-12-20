@@ -89,6 +89,8 @@ corpus. Promoting one to the core is a move into `_CORE` and a corpus regenerati
 | `quantum_money` | 3-party Wiesner conjugate-coding tokens (`bank` → `holder` → `verifier`) with explicit `hold_time` | **intentional long-lived quantum memory storage** (`host.sleep(hold_time)`) plus two-hop single-qubit transmission (`qsend`), directly probing held-qubit decoherence |
 | `quantum_digital_signatures` | 3-party quantum digital signatures (`signer`, `recipient`, `forwarder`) | **extreme classical-communication coupling** (5.50 msgs/pair, 10.50 B/pair) across multi-phase signature verification and forwarding |
 | `streaming_qkd` | open-loop time-windowed E91/BBM92 QKD over a fixed simulated `duration_s` (with optional `target_rate_hz` pacing) | **steady-state time-windowed demand** eliminating early-finishing bias in multi-tenant contention; fidelity-thresholded (collapses above 11% QBER) |
+| `ghz_magnetometry` | 4-party Heisenberg-scaled GHZ phase estimation (`hub` + 3 sensors) | **multipartite sensing** (3 EPR pairs fused/probe, $X^{\otimes 4}$ parity readout) with steep fidelity and held-qubit dephasing sensitivity |
+| `quantum_vlbi` | entanglement-assisted long-baseline interferometry (Gottesman-Jennewein-Croke) | **Poisson-triggered sky photons** with hard simultaneity deadlines (`deadline = 1.00`), extracting complex fringe visibility $V e^{i\phi}$ |
 
 `tie_audit` is a verified protocol whose classical traffic runs one way. Alice holds
 a sign per slot, Bob a matching of the slots, and Bob wants the fraction `f` of
@@ -180,6 +182,16 @@ EPR pairs with multi-phase classical verification and forwarding exchanges, reac
 before reconciling bases and estimating QBER. In `run_tenants`, co-running tenants with the
 same `duration_s` stay active across the entire window, eliminating early-finishing load
 shifts; `payload` reports both `rounds` and steady-state `key_rate_hz`.
+
+`ghz_magnetometry` fuses three elementary EPR pairs on a 4-node star into a 4-party GHZ
+state across `hub` and `sensor1`–`sensor3`. Every sensor applies local phase $R_Z(\theta)$
+and measures in $X$, amplifying the collective fringe to $\langle X^{\otimes 4}\rangle = \cos(4\theta)$
+and exposing sharp sensitivity to both link infidelity and held-qubit memory dephasing.
+
+`quantum_vlbi` models two telescopes (`alice`, `bob`) capturing sparse Poisson-arriving sky
+photons under hard `simultaneity_window` deadlines (`deadline` + `staleness_tolerance`),
+interfering alternating $X\otimes X$ and $X\otimes Y$ quadratures to reconstruct complex
+baseline visibility $V e^{i\phi}$ and combining capture rate, visibility, and phase accuracy.
 
 ## The generated catalog
 

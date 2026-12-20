@@ -28,6 +28,7 @@ from qnetbench.apps.distilled_gate import DistilledGate
 from qnetbench.apps.distributed_gate import DistributedGate
 from qnetbench.apps.distributed_syndrome import DistributedSyndrome
 from qnetbench.apps.dqc import DQC
+from qnetbench.apps.ghz_magnetometry import GHZMagnetometry
 from qnetbench.apps.heralded_teleport import HeraldedTeleport
 from qnetbench.apps.leader_election import LeaderElection
 from qnetbench.apps.mdi_qkd import MDIQKD
@@ -37,6 +38,7 @@ from qnetbench.apps.position_verification import PositionVerification
 from qnetbench.apps.qkd import QKD
 from qnetbench.apps.quantum_digital_signatures import QuantumDigitalSignatures
 from qnetbench.apps.quantum_money import QuantumMoney
+from qnetbench.apps.quantum_vlbi import QuantumVLBI
 from qnetbench.apps.secret_sharing import SecretSharing
 from qnetbench.apps.shared_randomness import SharedRandomness
 from qnetbench.apps.six_state import SixState
@@ -95,6 +97,8 @@ _CONTRIBUTED: tuple[Application, ...] = (
     QuantumMoney(),
     QuantumDigitalSignatures(),
     StreamingQKD(),
+    GHZMagnetometry(),
+    QuantumVLBI(),
 )
 
 _CIRCUIT_FAMILIES = {
