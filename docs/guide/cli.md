@@ -40,7 +40,9 @@ usage: qnetbench run [-h] [--backend BACKEND] [--arbitration ARBITRATION]
 | Option | Default | Meaning |
 |---|---|---|
 | `APP` | — | any name from `qnetbench list --all` |
-| `--backend` | `reference` | `reference`, `stabilizer`, `sequence`, or `netsquid` |
+| `--backend` | `reference` | `reference`, `stabilizer`, `tracefile`, `sequence`, or `netsquid` |
+| `--trace-file PATH` | — | JSONL or CSV entanglement delivery log for `--backend tracefile` |
+| `--trace-loop` | off | wrap around `--trace-file` from the start if a run needs more pairs |
 | `--arbitration` | `native` | `native`, or `policy:<name>` (recorded in the trace; single apps have no contention) |
 | `--seed` | `0` | seeds every RNG in the run; runs are deterministic in it |
 | `--out PATH` | — | also write the run's JSONL trace to `PATH` |

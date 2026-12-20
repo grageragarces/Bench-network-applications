@@ -14,6 +14,7 @@ venv/
 runs/
 *.jsonl
 !traces/*.jsonl
+!docs/examples/*.jsonl
 .claude
 # The LaTeX working directory for the TQE manuscript stays private: it holds the
 # draft, the built PDF and the reviewing TODOs. Anchored to the repo root so it

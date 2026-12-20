@@ -75,7 +75,7 @@ from qnetbench.trace.io import write_trace
 Arrivals = Literal["paced", "closed_loop"]
 Aging = Literal["held_qubits", "queue_wait", "none"]
 Service = Literal["on_demand", "ticks", "free_running"]
-SupplyName = Literal["reference", "sequence", "netsquid"]
+SupplyName = Literal["reference", "sequence", "netsquid", "tracefile"]
 
 # SeQUeNCe's rate emerges from its protocol rather than being set. Measured at 1 ms classical
 # delay, it makes 85, 153, 393 and 653 pairs/s with 1, 2, 5 and 10 memories, and distance barely
@@ -223,6 +223,14 @@ def _supply_backend(
 
         options.setdefault("frequency", rate)
         return NetSquidBackend(topology, seed=seed, window_s=window_s, **options)
+    if supply == "tracefile":
+        from qnetbench.backends.tracefile import TraceFileBackend
+
+        if "trace_path" not in options:
+            raise ValueError(
+                "supply='tracefile' requires supply_options={'trace_path': <path>}"
+            )
+        return TraceFileBackend(topology, seed=seed, **options)
     raise ValueError(f"supply must be one of {typing.get_args(SupplyName)}, got {supply!r}")
 
 

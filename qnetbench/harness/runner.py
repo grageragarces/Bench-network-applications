@@ -128,6 +128,23 @@ def run_once(
             f"pair aging (staleness) is only modelled on the reference backend, not {backend!r}"
         )
 
+    if backend == "tracefile":
+        from qnetbench.backends.tracefile import TraceFileBackend
+
+        if "trace_path" not in options:
+            raise ValueError(
+                "the 'tracefile' backend requires supply_options={'trace_path': <path>}"
+            )
+        tf = TraceFileBackend(
+            topo,
+            seed=seed,
+            arbitration=arb_label,
+            policy=policy,  # type: ignore[arg-type]
+            **options,
+        )
+        tf.demand_override = override
+        return tf.run(app, cfg or {}, roles_to_nodes)
+
     if backend == "sequence":
         try:
             from qnetbench.backends.sequence import SequenceBackend
@@ -167,5 +184,5 @@ def run_once(
 
     raise NotImplementedError(
         f"unknown backend {backend!r}; available: "
-        "'reference', 'stabilizer', 'sequence', 'netsquid'."
+        "'reference', 'stabilizer', 'tracefile', 'sequence', 'netsquid'."
     )

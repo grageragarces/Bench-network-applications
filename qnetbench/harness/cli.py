@@ -28,7 +28,16 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--backend",
         default="reference",
-        help="reference, stabilizer, sequence, or netsquid (default: reference)",
+        help="reference, stabilizer, tracefile, sequence, or netsquid (default: reference)",
+    )
+    run.add_argument(
+        "--trace-file",
+        help="JSONL/CSV entanglement delivery log for --backend tracefile",
+    )
+    run.add_argument(
+        "--trace-loop",
+        action="store_true",
+        help="wrap around --trace-file from the start if a run needs more pairs",
     )
     run.add_argument(
         "--arbitration",
@@ -306,6 +315,11 @@ def main(argv: list[str] | None = None) -> int:
         return _score(args)
 
     try:
+        supply_opts: dict[str, object] = {}
+        if args.trace_file is not None:
+            supply_opts["trace_path"] = args.trace_file
+        if args.trace_loop:
+            supply_opts["loop"] = True
         events = run_once(
             args.app,
             seed=args.seed,
@@ -313,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
             arbitration=args.arbitration,
             topology=_run_topology(args),
             demand_override=_run_contract(args),
+            supply_options=supply_opts or None,
         )
     except KeyError as exc:
         print(str(exc).strip('"'), file=sys.stderr)
