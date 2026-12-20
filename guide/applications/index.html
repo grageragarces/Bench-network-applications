@@ -478,6 +478,11 @@ corpus. Promoting one to the core is a move into <code>_CORE</code> and a corpus
 <td>entanglement-assisted long-baseline interferometry (Gottesman-Jennewein-Croke)</td>
 <td><strong>Poisson-triggered sky photons</strong> with hard simultaneity deadlines (<code>deadline = 1.00</code>), extracting complex fringe visibility <span class="arithmatex">\(V e^{i\phi}\)</span></td>
 </tr>
+<tr>
+<td><code>nested_purification</code></td>
+<td>adaptive <span class="arithmatex">\(k\)</span>-level nested DEJMPS entanglement recurrence with retry-on-failure</td>
+<td><strong>state-dependent adaptive burstiness</strong> (raw pair count grows dynamically on heralding failures) and strong held-qubit memory pressure on surviving intermediate pairs</td>
+</tr>
 </tbody>
 </table>
 <p><code>tie_audit</code> is a verified protocol whose classical traffic runs one way. Alice holds
@@ -556,6 +561,11 @@ and exposing sharp sensitivity to both link infidelity and held-qubit memory dep
 photons under hard <code>simultaneity_window</code> deadlines (<code>deadline</code> + <code>staleness_tolerance</code>),
 interfering alternating <span class="arithmatex">\(X\otimes X\)</span> and <span class="arithmatex">\(X\otimes Y\)</span> quadratures to reconstruct complex
 baseline visibility <span class="arithmatex">\(V e^{i\phi}\)</span> and combining capture rate, visibility, and phase accuracy.</p>
+<p><code>nested_purification</code> runs recursive <span class="arithmatex">\(k\)</span>-level DEJMPS entanglement recurrence (default
+<code>levels=2</code>) with adaptive retry-on-failure up to <code>max_raw_per_unit</code>. Surviving level-<span class="arithmatex">\((k-1)\)</span>
+pairs remain stored in quantum memory while their sibling subtrees are generated and purified,
+producing state-dependent burstiness and lifting noisy Werner fidelity strictly beyond
+single-round <code>distillation</code> (pure Clifford; runs on <code>reference</code>, <code>stabilizer</code>, and <code>sequence</code>).</p>
 <h2 id="the-generated-catalog">The generated catalog<a class="headerlink" href="#the-generated-catalog" title="Permanent link">&para;</a></h2>
 <p>The 39 generated entries are <code>DQC</code> over the built-in circuit families at sizes 4–10:</p>
 <pre class="highlight"><code class="language-text">dqc_ghz4 … dqc_ghz10          dqc_qft4 … dqc_qft10
