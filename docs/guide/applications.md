@@ -91,6 +91,7 @@ corpus. Promoting one to the core is a move into `_CORE` and a corpus regenerati
 | `streaming_qkd` | open-loop time-windowed E91/BBM92 QKD over a fixed simulated `duration_s` (with optional `target_rate_hz` pacing) | **steady-state time-windowed demand** eliminating early-finishing bias in multi-tenant contention; fidelity-thresholded (collapses above 11% QBER) |
 | `ghz_magnetometry` | 4-party Heisenberg-scaled GHZ phase estimation (`hub` + 3 sensors) | **multipartite sensing** (3 EPR pairs fused/probe, $X^{\otimes 4}$ parity readout) with steep fidelity and held-qubit dephasing sensitivity |
 | `quantum_vlbi` | entanglement-assisted long-baseline interferometry (Gottesman-Jennewein-Croke) | **Poisson-triggered sky photons** with hard simultaneity deadlines (`deadline = 1.00`), extracting complex fringe visibility $V e^{i\phi}$ |
+| `nested_purification` | adaptive $k$-level nested DEJMPS entanglement recurrence with retry-on-failure | **state-dependent adaptive burstiness** (raw pair count grows dynamically on heralding failures) and strong held-qubit memory pressure on surviving intermediate pairs |
 
 `tie_audit` is a verified protocol whose classical traffic runs one way. Alice holds
 a sign per slot, Bob a matching of the slots, and Bob wants the fraction `f` of
@@ -192,6 +193,12 @@ and exposing sharp sensitivity to both link infidelity and held-qubit memory dep
 photons under hard `simultaneity_window` deadlines (`deadline` + `staleness_tolerance`),
 interfering alternating $X\otimes X$ and $X\otimes Y$ quadratures to reconstruct complex
 baseline visibility $V e^{i\phi}$ and combining capture rate, visibility, and phase accuracy.
+
+`nested_purification` runs recursive $k$-level DEJMPS entanglement recurrence (default
+`levels=2`) with adaptive retry-on-failure up to `max_raw_per_unit`. Surviving level-$(k-1)$
+pairs remain stored in quantum memory while their sibling subtrees are generated and purified,
+producing state-dependent burstiness and lifting noisy Werner fidelity strictly beyond
+single-round `distillation` (pure Clifford; runs on `reference`, `stabilizer`, and `sequence`).
 
 ## The generated catalog
 
