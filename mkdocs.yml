@@ -71,7 +71,12 @@ nav:
   - Traces: guide/traces.md
   - Characterization: guide/characterization.md
   - Circuits: guide/circuits.md
-  - Tutorial — Load any distributed circuit: tutorials/distributed-circuits.md
+  - Tutorials:
+      - Load any distributed circuit: tutorials/distributed-circuits.md
+      - Custom policies & multi-hop routing: tutorials/custom-policy-and-routing.md
+      - Multipartite & open-loop tenancy: tutorials/multipartite-tenancy.md
+      - Hardware & simulator trace replay: tutorials/hardware-trace-replay.md
+      - Large-scale Clifford DQC & DQEC (Stim): tutorials/large-scale-clifford.md
   - Extending the suite: adopting.md
   - Trace and metric spec: specs/README.md
   - API reference:

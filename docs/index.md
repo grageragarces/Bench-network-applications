@@ -60,7 +60,12 @@ and `qnetbench score` in [Arbitration and routing](guide/policies.md).
 - **Multi-hop & multi-tenant networks** — [Topologies and links](guide/topologies.md),
   [Arbitration and routing](guide/policies.md), and [Concurrent & multipartite tenancy](guide/tenancy.md).
 - **Understanding the output** — [metrics](guide/metrics.md) and [traces](guide/traces.md).
-- **Your own circuits** — [Load any distributed circuit](tutorials/distributed-circuits.md).
+- **Hands-on tutorials:**
+  - [Load any distributed circuit](tutorials/distributed-circuits.md)
+  - [Write, route, and score a custom policy](tutorials/custom-policy-and-routing.md)
+  - [Multipartite & open-loop contention on multi-hop networks](tutorials/multipartite-tenancy.md)
+  - [Replay your own hardware or simulator link log](tutorials/hardware-trace-replay.md)
+  - [Scale Clifford DQC & DQEC to 64–512+ qubits with Stim](tutorials/large-scale-clifford.md)
 - **Extending the suite** — [add an application or a backend](adopting.md).
 - **Every symbol** — the [API reference](reference/index.md), generated from the source docstrings.
 

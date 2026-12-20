@@ -100,16 +100,16 @@ class LongestUnserved:
 
 On a multi-hop `Topology` (`NetworkServer`), a policy may additionally define either:
 
-- **`route(request, topology, free_edges, now) -> Path | None`**: choose one node-list
-  path (`[src, ..., dst]`) using only edges in `free_edges` (or `None` to defer).
+- **`route(request, topology, busy_edges) -> Path | None`**: choose one node-list
+  path (`[src, ..., dst]`) avoiding `busy_edges` (or `None` to defer).
   `NetworkServer` walks requests in `order()` priority order and reserves each chosen
   path's edges.
-- **`select(pending, topology, free_edges, now) -> list[tuple[int, Path]]`**: jointly
-  select a batch of `(req_id, path)` assignments with mutually edge-disjoint paths
-  drawn from `free_edges` (used by `MaxEdgeDisjointRouting`).
+- **`select(pending, topology, busy_edges, now) -> list[tuple[int, Path]]`**: jointly
+  select a batch of `(req_id, path)` assignments with mutually edge-disjoint idle paths
+  avoiding `busy_edges` (used by `MaxEdgeDisjointRouting`).
 
 `NetworkServer` validates every returned path (endpoints, topology membership,
-edge-disjointness, and availability in `free_edges`) and raises `ValueError` on
+edge-disjointness, and that no edge is in `busy_edges`) and raises `ValueError` on
 malformed selections rather than silently over-subscribing links.
 
 ## Writing and registering your own policy
