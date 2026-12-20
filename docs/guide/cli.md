@@ -86,7 +86,7 @@ Print the available benchmarks, policies, and canonical scoring scenarios.
 
 ```bash
 qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
-qnetbench list --all    # the full 72-entry catalog
+qnetbench list --all    # the full 76-entry catalog
 ```
 
 The **core** is the set of distinct protocols that CI, the reference corpus and the
@@ -102,7 +102,7 @@ from qnetbench.policies import available_policies
 from qnetbench.scenarios import available_scenarios
 
 len(available_apps())   # 27
-len(catalog_apps())     # 72
+len(catalog_apps())     # 76
 available_policies()    # ['edf', 'fidelity_aware', 'fidelity_first', 'fifo', 'max_matching', 'shortest_path']
 available_scenarios()   # ['deadline_heavy', 'fidelity_heavy', 'verifiers', 'gates', 'switch']
 ```

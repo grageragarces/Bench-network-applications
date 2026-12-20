@@ -35,7 +35,7 @@ scenarios:    deadline_heavy, fidelity_heavy, verifiers, gates, switch
 ```
 
 `qnetbench list --all` adds the generated distributed-circuit instances and the
-contributed protocols, for 72 runnable benchmarks. See [Applications](guide/applications.md).
+contributed protocols, for 76 runnable benchmarks. See [Applications](guide/applications.md).
 
 ## 3. Change what you are measuring
 

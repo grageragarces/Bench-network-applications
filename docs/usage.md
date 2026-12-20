@@ -29,7 +29,7 @@ pip install "qnetbench[viz]"     # optional: scripts/plot_curves.py
 | Layer | Count | What it is |
 |---|---|---|
 | Distinct protocols (**core**) | **27** | hand-written protocols spanning every demand class (`qnetbench list`) |
-| Predefined runnable **catalog** | **72** | the 27 core + 39 generated DQC instances + 6 contributed protocols — `qnetbench list --all` |
+| Predefined runnable **catalog** | **76** | the 27 core + 39 generated DQC instances + 10 contributed protocols — `qnetbench list --all` |
 | DQC instances in the catalog | 42 | 6 circuit families (GHZ, QFT, random, graph, IQP, HEA) × 7 sizes (4–10); 3 overlap the core |
 | **Generatable (unbounded)** | ∞ | any circuit family × any size × any partition, or any MQT Bench / Qiskit circuit |
 
@@ -41,7 +41,7 @@ and `run_tenants`.
 
 ```bash
 qnetbench list          # the 27 core protocols + 6 policies + 5 scenarios
-qnetbench list --all    # the full 72-entry catalog
+qnetbench list --all    # the full 76-entry catalog
 ```
 
 ## Run one benchmark

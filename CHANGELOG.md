@@ -21,6 +21,37 @@ a consumer checks compatibility from the file rather than from this document.
 
 ---
 
+## [1.3.0] — 2026-12-20
+
+Contracts are unchanged (API and trace schema 0.3.0).
+
+### Added
+
+- **Dependency-free `TraceFileBackend` (`--backend tracefile`, `supply="tracefile"`):**
+  Replays external simulator or hardware entanglement delivery logs (JSONL or CSV with `dt`/`t`,
+  `fidelity`, optional per-edge routing, optional Bell-diagonal `weights`, and optional `loop=True`),
+  and natively extracts `ent_delivered` events from generated qnetbench traces for direct round-trip
+  replay. Ships with an example link log at `docs/examples/nv_link_supply.jsonl` and CLI flags
+  `--trace-file` / `--trace-loop` (#32, #38).
+- **Four new contributed benchmarks (catalog expanded to 76 entries / 10 contributed protocols):**
+  - `streaming_qkd`: open-loop time-windowed QKD (`duration_s`, optional `target_rate_hz`,
+    `max_rounds`, steady-state `key_rate_hz`) eliminating early-finishing bias in multi-tenant
+    contention (#34, #39).
+  - `ghz_magnetometry`: 4-party Heisenberg-scaled GHZ $X^{\otimes 4}$ phase estimation (`hub` +
+    3 sensors) with steep fidelity and held-qubit dephasing sensitivity (#35, #40).
+  - `quantum_vlbi`: entanglement-assisted long-baseline interferometry driven by Poisson-arriving
+    sky photons under hard `simultaneity_window` deadlines, extracting complex visibility $V e^{i\phi}$
+    (#35, #40).
+  - `nested_purification`: recursive $k$-level adaptive DEJMPS recurrence with retry-on-failure,
+    state-dependent burstiness, and held-qubit memory pressure on surviving intermediate pairs; pure
+    Clifford across `reference`, `stabilizer`, and `sequence` (#36, #41).
+- **Automated release & documentation workflows:**
+  Added `.github/workflows/publish.yml` (PyPI OIDC Trusted Publishing on GitHub Release) and
+  `.github/workflows/docs.yml` (strict `mkdocs build --strict` on PRs and automatic `gh-pages`
+  deployment on pushes to `main`; #33, #37).
+
+---
+
 ## [1.2.0] — 2026-12-18
 
 Contracts are unchanged (API and trace schema 0.3.0).
